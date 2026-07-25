@@ -38,8 +38,20 @@ Wings**. There is no second one. Everything else worth having is in copyright.
   bibliography; 崔篆 (fl. 9–23 CE) is the better candidate. Attribute cautiously.
 - **The Chinese core text and Ten Wings**, from Wikisource (73 subpages, all
   wings present). Note its own `{{Textquality|50%}}` proofreading warning.
-- **劉一明, 周易闡真** (Taoist alchemical lens) — Chinese original public domain.
-  Cleary's English is not.
+- **劉一明 Liu Yiming, 周易闡真** (1798) — the Taoist alchemical lens. Chinese
+  public domain worldwide; complete on Wikisource at `周易闡真` (`/0` carries the
+  prefaces and all 24 diagrams, `/1`–`/4` the hexagrams). Cleary's *The Taoist
+  I Ching* (1986) is copyright to 2091 — recommend it, quote nothing.
+  Liu states the app's own organising principle outright: 「雖是六十四卦，
+  總是十二卦統之」 — *though there are sixty-four hexagrams, the twelve govern
+  them all* — and lists them in the 復→乾→姤→坤 order already implemented.
+- **周易參同契 Cantong qi** — the source of the whole alchemical apparatus, and
+  of the najia lunar scheme now in `structure.ts`. Chinese public domain
+  (Wikisource, 35 chapters; Kanripo carries the Daozang recensions as git
+  repos, CC BY-SA). No pre-1929 or open-licensed English exists: Wu & Davis
+  (*Isis*, 1932) is the only candidate and its renewal status is unverified —
+  it enters the public domain in 2028 at the latest, and is interpretively
+  dated anyway.
 
 ## Cite, never reproduce
 
@@ -71,6 +83,20 @@ The King Wen sequence, the 6-bit mappings, trigram composition, nuclear /
 inverse / complement relations, the eight houses, the sovereign cycle, Unicode
 U+4DC0–U+4DFF, pinyin, hanzi. These are facts about a 3,000-year-old structure.
 Everything in `src/data/structure.ts` is computed from them.
+
+## Ingestion policy
+
+Take Chinese from **Wikisource via the MediaWiki API** — public domain text,
+clean structure, no ToS friction. **Do not scrape ctext.org**: its terms
+prohibit automated bulk download and it auto-bans; link to it instead, for
+readers who want the scholarly apparatus and scanned originals. **Kanripo**
+(git repos of the Daoist canon) is CC BY-SA — attribute, and share-alike any
+corpus derived from it.
+
+Because every Chinese source we need is public domain, **writing our own
+English is both the cleanest and the best option**. It also lets the technical
+vocabulary stay consistent across commentators — 先天/後天, 真陽, 火候,
+進陽火/運陰符, 取坎填離 — which no existing English edition manages.
 
 ## An open opportunity
 

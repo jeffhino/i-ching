@@ -141,6 +141,49 @@ export function sovereignOf(kw: number): SovereignPhase | null {
   return SOVEREIGN.find((s) => s.kw === kw) ?? null
 }
 
+/* ------------------------------------------------------------- najia moon phases */
+
+export interface MoonPhase {
+  /** trigram value */
+  trigram: number
+  /** heavenly stem 天干 */
+  stem: string
+  /** day of the lunar month */
+  day: number
+  /** compass direction the moon is seen in */
+  direction: string
+  label: string
+}
+
+/**
+ * 納甲 — the lunar-phase scheme of the 周易參同契 (聖人上觀章第四).
+ *
+ * The trigrams are matched to the moon across a synodic month, and the match
+ * is not arbitrary: the figures draw the moon. 震 ☳ has one yang at the bottom
+ * — a sliver of light returning. 兌 ☱ has two — half lit. 乾 ☰ has three — full.
+ * Then yin enters from below and eats the light back: 巽 ☴ one, 艮 ☶ two,
+ * 坤 ☷ dark. Kan and Li stand outside the cycle, being the moon and sun
+ * themselves.
+ */
+export const MOON_PHASES: MoonPhase[] = [
+  { trigram: 1, stem: '庚', day: 3, direction: 'west', label: 'first crescent' },
+  { trigram: 3, stem: '丁', day: 8, direction: 'south', label: 'first quarter 上弦' },
+  { trigram: 7, stem: '甲', day: 15, direction: 'east', label: 'full moon' },
+  { trigram: 6, stem: '辛', day: 16, direction: 'dawn', label: 'waning begins' },
+  { trigram: 4, stem: '丙', day: 23, direction: 'south', label: 'last quarter 下弦' },
+  { trigram: 0, stem: '乙', day: 30, direction: 'northeast', label: 'dark moon 晦' },
+]
+
+/** 坎 and 離 sit outside the lunar cycle, being moon and sun themselves. */
+export const LUMINARIES: Record<number, { stem: string; body: string }> = {
+  2: { stem: '戊', body: 'the moon' },
+  5: { stem: '己', body: 'the sun' },
+}
+
+export function moonPhaseOf(trigram: number): MoonPhase | null {
+  return MOON_PHASES.find((m) => m.trigram === trigram) ?? null
+}
+
 /* ------------------------------------------------------ Jing Fang eight houses */
 
 export interface HousePlacement {

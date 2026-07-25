@@ -1,7 +1,7 @@
 /** Data-layer invariants. Run: npx tsx scripts/verify.ts */
 import { HEXAGRAMS, BY_KW } from '../src/data/hexagrams'
 import { inverse, complement, nuclear, yangCount } from '../src/data/relations'
-import { SOVEREIGN, HOUSES, houseOf, analyzeLine, rulingLines, structureOf } from '../src/data/structure'
+import { SOVEREIGN, HOUSES, houseOf, analyzeLine, rulingLines, structureOf, MOON_PHASES, LUMINARIES } from '../src/data/structure'
 
 let failures = 0
 function check(name: string, ok: boolean) {
@@ -113,8 +113,16 @@ check('single nucleus has 16 images', new Set(HEXAGRAMS.map((h) => nuclear(h.val
 const selfInverse = HEXAGRAMS.filter((h) => inverse(h.value) === h.value).map((h) => h.kw).sort((a, b) => a - b)
 check('exactly 8 self-inverse hexagrams', selfInverse.join(',') === '1,2,27,28,29,30,61,62')
 
+// najia: the trigram figures draw the moon — yang-line count tracks illumination
+const waxing = MOON_PHASES.filter((m) => m.day <= 15)
+check('waxing moon gains a yang line at each phase', waxing.map((m) => yangCount(m.trigram)).join(',') === '1,2,3')
+const waning = MOON_PHASES.filter((m) => m.day > 15)
+check('waning moon loses a yang line at each phase', waning.map((m) => yangCount(m.trigram)).join(',') === '2,1,0')
+check('the luminaries stand outside the lunar cycle', Object.keys(LUMINARIES).every((t) => !MOON_PHASES.some((m) => m.trigram === Number(t))))
+check('six phases plus two luminaries account for all eight trigrams', MOON_PHASES.length + Object.keys(LUMINARIES).length === 8)
+
 if (failures === 0)
   console.log(
-    'all invariants hold — 64 hexagrams, King Wen pairing, relations, nuclear attractors, tiers, sovereign cycle, eight houses, line analysis',
+    'all invariants hold — 64 hexagrams, King Wen pairing, relations, nuclear attractors, tiers, sovereign cycle, najia moon phases, eight houses, line analysis',
   )
 process.exit(failures ? 1 : 0)
