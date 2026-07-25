@@ -212,11 +212,12 @@ interface SwayThreadProps {
   dashSize?: number
   gapSize?: number
   trimStart?: number
+  trimEnd?: number
 }
 
 /** A living thread: quadratic curve whose midpoint sways on a slow breeze,
  *  endpoints tracking the spring-displaced nodes. */
-function SwayThread({ a, b, seed, color, lineWidth, opacity = 1, dashed, dashSize, gapSize, trimStart = 0 }: SwayThreadProps) {
+function SwayThread({ a, b, seed, color, lineWidth, opacity = 1, dashed, dashSize, gapSize, trimStart = 0, trimEnd = 0 }: SwayThreadProps) {
   const ref = useRef<import('three-stdlib').Line2>(null!)
   useFrame((state) => {
     const line = ref.current
@@ -228,6 +229,11 @@ function SwayThread({ a, b, seed, color, lineWidth, opacity = 1, dashed, dashSiz
       swayPerp.copy(swayB).sub(swayA)
       const len = swayPerp.length()
       if (len > 0.001) swayA.addScaledVector(swayPerp.normalize(), Math.min(trimStart, len * 0.45))
+    }
+    if (trimEnd > 0) {
+      swayPerp.copy(swayA).sub(swayB)
+      const len = swayPerp.length()
+      if (len > 0.001) swayB.addScaledVector(swayPerp.normalize(), Math.min(trimEnd, len * 0.3))
     }
     swayMid.copy(swayA).add(swayB).multiplyScalar(0.5)
     if (!REDUCED) {
@@ -271,38 +277,58 @@ function Threads() {
   const selected = useApp((s) => s.selected)
   const threads = useApp((s) => s.threads)
   const cardLine = useApp((s) => s.cardLine)
+  const pendingMask = useApp((s) => s.pendingMask)
   if (selected === null) return null
+  // the change being explored right now: shift-marked lines XOR the hovered line
+  const activeMask = pendingMask ^ (cardLine !== null ? 1 << cardLine : 0)
   const nodes: React.ReactNode[] = []
-  for (let bit = 0; bit < 6; bit++) {
-    const nb = selected ^ (1 << bit)
-    const hot = cardLine === bit
+  if (threads.change) {
+    for (let bit = 0; bit < 6; bit++) {
+      const nb = selected ^ (1 << bit)
+      nodes.push(
+        <SwayThread
+          key={`c${nb}`}
+          a={selected}
+          b={nb}
+          seed={bit}
+          color={tokens.yang}
+          lineWidth={1}
+          opacity={activeMask !== 0 ? 0.12 : 0.24}
+          trimStart={1.55}
+          trimEnd={0.55}
+        />,
+      )
+    }
+  }
+  if (activeMask !== 0) {
     nodes.push(
       <SwayThread
-        key={`c${nb}-${hot}`}
+        key={`active-${activeMask}`}
         a={selected}
-        b={nb}
-        seed={bit}
-        color={hot ? tokens.mark : tokens.yang}
-        lineWidth={hot ? 2.4 : 1.2}
-        opacity={hot ? 0.95 : 0.4}
+        b={selected ^ activeMask}
+        seed={11}
+        color={tokens.mark}
+        lineWidth={2}
+        opacity={0.75}
         trimStart={1.55}
+        trimEnd={0.55}
       />,
     )
   }
   const inv = inverse(selected)
   if (threads.inverse && inv !== selected)
     nodes.push(
-      <SwayThread key="inv" a={selected} b={inv} seed={7} color={tokens.yin} lineWidth={1.3} dashed dashSize={0.3} gapSize={0.2} />,
+      <SwayThread key="inv" a={selected} b={inv} seed={7} color={tokens.yin} lineWidth={1.2} opacity={0.55} dashed dashSize={0.3} gapSize={0.2} trimStart={1.55} trimEnd={0.5} />,
     )
   const comp = complement(selected)
   if (threads.complement)
     nodes.push(
-      <SwayThread key="comp" a={selected} b={comp} seed={8} color={tokens.yin} lineWidth={1.3} dashed dashSize={0.07} gapSize={0.18} />,
+      <SwayThread key="comp" a={selected} b={comp} seed={8} color={tokens.yin} lineWidth={1.2} opacity={0.55} dashed dashSize={0.07} gapSize={0.18} trimStart={1.55} trimEnd={0.5} />,
     )
   const nuc = nuclear(selected)
   if (threads.nuclear && nuc !== selected)
     nodes.push(
-      <SwayThread key="nuc" a={selected} b={nuc} seed={9} color={tokens.mark} lineWidth={2.2} opacity={0.45} />,
+      <SwayThread key="nuc" a={selected} b={nuc} seed={9} color={tokens.mark} lineWidth={1.8} opacity={0.4} trimStart={1.55} trimEnd={0.5} />,
     )
   return <group>{nodes}</group>
 }
@@ -352,8 +378,10 @@ function GlyphNode({
   const hovered = useApp((s) => s.hovered) === value
   const selected = useApp((s) => s.selected)
   const cardLine = useApp((s) => s.cardLine)
+  const pendingMask = useApp((s) => s.pendingMask)
+  const activeMask = pendingMask ^ (cardLine !== null ? 1 << cardLine : 0)
   const isNeighbor = selected !== null && yangCount(selected ^ value) === 1
-  const isChangeTarget = selected !== null && cardLine !== null && value === (selected ^ (1 << cardLine))
+  const isChangeTarget = selected !== null && activeMask !== 0 && value === (selected ^ activeMask)
 
   const tier = yangCount(value)
   const phase = value * 2.399963
@@ -493,6 +521,8 @@ function HexCard() {
   const group = useRef<THREE.Group>(null!)
   const hoverLine = useApp((s) => s.cardLine)
   const setHoverLine = useApp((s) => s.setCardLine)
+  const pendingMask = useApp((s) => s.pendingMask)
+  const togglePendingLine = useApp((s) => s.togglePendingLine)
   const spawnRef = useRef(0)
 
   useEffect(() => {
@@ -512,11 +542,15 @@ function HexCard() {
 
   if (selected === null) return null
   const h = HEXAGRAMS[selected]
+  const activeMask = pendingMask ^ (hoverLine !== null ? 1 << hoverLine : 0)
+  const previewTarget = activeMask !== 0 ? HEXAGRAMS[selected ^ activeMask] : null
+  const movingCount = yangCount(pendingMask)
 
   return (
     <group ref={group} position={POSITIONS[selected]}>
       {Array.from({ length: 6 }, (_, i) => {
         const yang = Boolean(selected & (1 << i))
+        const pending = Boolean(pendingMask & (1 << i))
         const y = (i - 2.5) * LINE_GAP
         return (
           <LineBar
@@ -525,9 +559,13 @@ function HexCard() {
             yang={yang}
             y={y}
             hovered={hoverLine === i}
+            pending={pending}
             spawnRef={spawnRef}
-            color={hoverLine === i ? tokens.mark : yang ? tokens.yang : tokens.yin}
-            onClick={() => select(selected ^ (1 << i))}
+            color={pending || hoverLine === i ? tokens.mark : yang ? tokens.yang : tokens.yin}
+            onClick={(shift) => {
+              if (shift || pendingMask !== 0) togglePendingLine(i)
+              else select(selected ^ (1 << i))
+            }}
             onHover={(on) => {
               setHoverLine(on ? i : null)
               document.body.style.cursor = on ? 'pointer' : ''
@@ -541,7 +579,23 @@ function HexCard() {
           <span className="nl-name">
             {h.kw} · {h.english}
           </span>
-          <span className="nl-hint">{hoverLine !== null ? `change line ${hoverLine + 1}` : 'click a line to change it'}</span>
+          {previewTarget ? (
+            <span className="nl-hint">
+              {movingCount > 0 ? `${movingCount} moving` : `line ${(hoverLine ?? 0) + 1}`} → {previewTarget.kw} ·{' '}
+              {previewTarget.english}
+            </span>
+          ) : (
+            <span className="nl-hint">click a line to change it · shift-click to move several</span>
+          )}
+          {pendingMask !== 0 && (
+            <button
+              className="nl-travel"
+              style={{ pointerEvents: 'auto' }}
+              onClick={() => select(selected ^ pendingMask)}
+            >
+              travel ⟶ {HEXAGRAMS[selected ^ pendingMask].english}
+            </button>
+          )}
         </div>
       </Html>
     </group>
@@ -553,13 +607,14 @@ interface LineBarProps {
   yang: boolean
   y: number
   hovered: boolean
+  pending: boolean
   color: string
   spawnRef: React.RefObject<number>
-  onClick: () => void
+  onClick: (shift: boolean) => void
   onHover: (on: boolean) => void
 }
 
-function LineBar({ index, yang, y, hovered, color, spawnRef, onClick, onHover }: LineBarProps) {
+function LineBar({ index, yang, y, hovered, pending, color, spawnRef, onClick, onHover }: LineBarProps) {
   const group = useRef<THREE.Group>(null!)
   const mats = useRef<THREE.MeshBasicMaterial[]>([])
   mats.current = []
@@ -594,7 +649,7 @@ function LineBar({ index, yang, y, hovered, color, spawnRef, onClick, onHover }:
       position={[0, y, 0]}
       onClick={(e) => {
         e.stopPropagation()
-        onClick()
+        onClick(e.nativeEvent.shiftKey)
       }}
       onPointerOver={(e) => {
         e.stopPropagation()
@@ -609,10 +664,10 @@ function LineBar({ index, yang, y, hovered, color, spawnRef, onClick, onHover }:
       {yang
         ? [bar(LINE_W, 0, 'full')]
         : [bar(HALF_W, -(LINE_W - HALF_W) / 2, 'l'), bar(HALF_W, (LINE_W - HALF_W) / 2, 'r')]}
-      {hovered && (
+      {(hovered || pending) && (
         <mesh position={[0, 0, -0.04]}>
           <planeGeometry args={[LINE_W + 0.24, LINE_H + 0.18]} />
-          <meshBasicMaterial color={color} transparent opacity={0.18} toneMapped={false} depthWrite={false} />
+          <meshBasicMaterial color={color} transparent opacity={hovered ? 0.18 : 0.12} toneMapped={false} depthWrite={false} />
         </mesh>
       )}
     </group>

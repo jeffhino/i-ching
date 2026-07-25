@@ -42,6 +42,7 @@ export function Rail() {
   const selected = useApp((s) => s.selected)
 
   const items = [
+    { key: 'change' as const, label: 'Change', cn: '變' },
     { key: 'inverse' as const, label: 'Inverse', cn: '綜' },
     { key: 'complement' as const, label: 'Complement', cn: '錯' },
     { key: 'nuclear' as const, label: 'Nuclear', cn: '互' },
@@ -50,10 +51,6 @@ export function Rail() {
   return (
     <nav className="rail">
       <div className="rail-title">Threads</div>
-      <div className="rail-item on">
-        <span className="rail-label">Change</span>
-        <span className="rail-cn">變</span>
-      </div>
       {items.map((it) => (
         <button
           key={it.key}

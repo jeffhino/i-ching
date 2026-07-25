@@ -3,6 +3,7 @@ import { DEFAULT_THEME_ID, themeById } from './themes/themes'
 import type { Mode, ModeTokens } from './themes/types'
 
 export interface ThreadFilters {
+  change: boolean
   inverse: boolean
   complement: boolean
   nuclear: boolean
@@ -18,6 +19,8 @@ interface AppState {
   studyOpen: boolean
   /** 0-5 while the user hovers a line of the laid-out hexagram card */
   cardLine: number | null
+  /** bitmask of lines shift-marked as moving — a multi-line change in progress */
+  pendingMask: number
 
   setTheme: (id: string) => void
   toggleMode: () => void
@@ -26,6 +29,7 @@ interface AppState {
   toggleThread: (key: keyof ThreadFilters) => void
   setStudyOpen: (open: boolean) => void
   setCardLine: (line: number | null) => void
+  togglePendingLine: (bit: number) => void
 }
 
 const prefersLight =
@@ -37,9 +41,10 @@ export const useApp = create<AppState>((set) => ({
   mode: prefersLight ? 'light' : 'dark',
   selected: null,
   hovered: null,
-  threads: { inverse: false, complement: false, nuclear: false },
+  threads: { change: true, inverse: false, complement: false, nuclear: false },
   studyOpen: false,
   cardLine: null,
+  pendingMask: 0,
 
   setTheme: (id) => set({ themeId: id }),
   toggleMode: () => set((s) => ({ mode: s.mode === 'dark' ? 'light' : 'dark' })),
@@ -47,6 +52,7 @@ export const useApp = create<AppState>((set) => ({
     set((s) => ({
       selected: value,
       cardLine: null,
+      pendingMask: 0,
       studyOpen: value === null ? false : s.studyOpen,
     })),
   hover: (value) => set({ hovered: value }),
@@ -54,6 +60,7 @@ export const useApp = create<AppState>((set) => ({
     set((s) => ({ threads: { ...s.threads, [key]: !s.threads[key] } })),
   setStudyOpen: (open) => set({ studyOpen: open }),
   setCardLine: (line) => set({ cardLine: line }),
+  togglePendingLine: (bit) => set((s) => ({ pendingMask: s.pendingMask ^ (1 << bit) })),
 }))
 
 export function useTokens(): ModeTokens {

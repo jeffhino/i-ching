@@ -270,6 +270,22 @@ button {
   font-style: italic;
 }
 
+.node-label .nl-travel {
+  margin-top: 7px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mark);
+  border: 1px solid var(--mark);
+  border-radius: 4px;
+  padding: 4px 12px;
+  background: color-mix(in srgb, var(--void) 70%, transparent);
+}
+
+.node-label .nl-travel:hover {
+  background: color-mix(in srgb, var(--mark) 15%, transparent);
+}
+
 .node-tip {
   display: flex;
   align-items: baseline;
