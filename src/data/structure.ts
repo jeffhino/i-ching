@@ -208,7 +208,6 @@ export function readingRule(value: number, movingLines: number[]): {
 } {
   const n = movingLines.length
   const sorted = [...movingLines].sort((a, b) => a - b)
-  const transformed = movingLines.reduce((v, l) => v ^ (1 << (l - 1)), value)
   const still = [1, 2, 3, 4, 5, 6].filter((l) => !movingLines.includes(l))
 
   switch (n) {
