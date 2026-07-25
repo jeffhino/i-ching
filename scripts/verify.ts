@@ -1,6 +1,7 @@
 /** Data-layer invariants. Run: npx tsx scripts/verify.ts */
 import { HEXAGRAMS, BY_KW } from '../src/data/hexagrams'
 import { inverse, complement, nuclear, yangCount } from '../src/data/relations'
+import { SOVEREIGN, HOUSES, houseOf, analyzeLine, rulingLines, structureOf } from '../src/data/structure'
 
 let failures = 0
 function check(name: string, ok: boolean) {
@@ -53,5 +54,56 @@ const tiers = [0, 0, 0, 0, 0, 0, 0]
 for (const h of HEXAGRAMS) tiers[yangCount(h.value)]++
 check('tier counts are binomial', tiers.join(',') === '1,6,15,20,15,6,1')
 
-if (failures === 0) console.log('all invariants hold — 64 hexagrams, King Wen pairing, relations, tiers')
+
+/* ---------------------------------------------------- structural analysis ---- */
+
+// twelve sovereign hexagrams: yang count must climb 1..6 then fall 5..0
+const sovYang = SOVEREIGN.map((s) => yangCount(BY_KW[s.kw].value))
+check('sovereign cycle waxes and wanes', sovYang.join(',') === '1,2,3,4,5,6,5,4,3,2,1,0')
+check('sovereign cycle starts at Return', SOVEREIGN[0].kw === 24)
+check('sovereign cycle peaks at the Creative', SOVEREIGN[5].kw === 1)
+check('sovereign cycle bottoms at the Receptive', SOVEREIGN[11].kw === 2)
+
+// eight houses: all 64 placed, 8 per house, ranks 0-7 exactly once per house
+check('all 64 hexagrams placed in a house', HOUSES.size === 64)
+const byHouse = new Map<number, number[]>()
+for (const [v, p] of HOUSES) {
+  if (!byHouse.has(p.house)) byHouse.set(p.house, [])
+  byHouse.get(p.house)!.push(p.rank)
+}
+check('eight houses exist', byHouse.size === 8)
+for (const [h, ranks] of byHouse) {
+  check(`house ${h} holds 8 with ranks 0-7`, ranks.sort((a, b) => a - b).join(',') === '0,1,2,3,4,5,6,7')
+}
+// the classical Qian house, in order
+const qian = [1, 44, 33, 12, 20, 23, 35, 14]
+qian.forEach((kw, rank) => {
+  const p = houseOf(BY_KW[kw].value)
+  check(`Qian house rank ${rank} is ${kw}`, p.house === 7 && p.rank === rank)
+})
+// the classical Kun house
+const kunHouse = [2, 24, 19, 11, 34, 43, 5, 8]
+kunHouse.forEach((kw, rank) => {
+  const p = houseOf(BY_KW[kw].value)
+  check(`Kun house rank ${rank} is ${kw}`, p.house === 0 && p.rank === rank)
+})
+
+// line analysis against known cases
+const jiji = BY_KW[63].value // After Completion: every line correct
+check('63 has all six lines correct', structureOf(jiji).correctCount === 6)
+check('64 has no line correct', structureOf(BY_KW[64].value).correctCount === 0)
+check('63 resonates in all three pairs', structureOf(jiji).correspondenceCount === 3)
+const l2 = analyzeLine(jiji, 2)
+check('63 line 2 is yin, central and correct', !l2.yang && l2.centralAndCorrect)
+// lone-line rulers
+check('Return (24) is ruled by its single yang at the bottom', rulingLines(BY_KW[24].value).includes(1))
+check('Contemplation (20) rulers include the fifth place', rulingLines(BY_KW[20].value).includes(5))
+// King Wen pairing surfaces in structure
+check('11 pairs with 12', structureOf(BY_KW[11].value).pair.kw === 12)
+check('64 pairs with 63', structureOf(BY_KW[64].value).pair.kw === 63)
+
+if (failures === 0)
+  console.log(
+    'all invariants hold — 64 hexagrams, King Wen pairing, relations, tiers, sovereign cycle, eight houses, line analysis',
+  )
 process.exit(failures ? 1 : 0)
