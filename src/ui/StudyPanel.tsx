@@ -3,16 +3,60 @@ import { HEXAGRAMS, trigramsOf } from '../data/hexagrams'
 import { relationsOf } from '../data/relations'
 import { useApp } from '../store'
 import { HexFigure } from './HexFigure'
-import { getStudyText } from '../content/source'
+import { passagesByLens, availableLenses, coverageFor, SOURCES } from '../content/sources'
+import { LENS_LABELS, type Lens } from '../content/types'
 
 const TABS = [
   { id: 'text', cn: '經', label: 'Text' },
   { id: 'structure', cn: '象', label: 'Structure' },
-  { id: 'notes', cn: '筆', label: 'Notes' },
+  { id: 'lenses', cn: '禪', label: 'Lenses' },
   { id: 'oracle', cn: '卜', label: 'Oracle' },
 ] as const
 
 type TabId = (typeof TABS)[number]['id']
+
+const ROLE_LABELS: Record<string, string> = {
+  judgment: 'The Judgment',
+  image: 'The Image',
+  line: 'The Lines',
+  commentary: 'Commentary',
+  note: 'Note',
+}
+
+function PassageList({ kw, lens }: { kw: number; lens: Lens }) {
+  const passages = passagesByLens(kw, lens)
+  if (!passages.length)
+    return <p className="placeholder">Nothing from this tradition on this hexagram yet.</p>
+
+  const whole = passages.filter((p) => p.role !== 'line')
+  const lines = passages.filter((p) => p.role === 'line').sort((a, b) => (a.line ?? 0) - (b.line ?? 0))
+
+  return (
+    <div className="passages">
+      {whole.map((p, i) => (
+        <section className="passage" key={`w${i}`}>
+          <h4>{ROLE_LABELS[p.role] ?? p.role}</h4>
+          {p.original && <p className="zh">{p.original}</p>}
+          <p>{p.text}</p>
+        </section>
+      ))}
+      {lines.length > 0 && (
+        <section className="passage">
+          <h4>The Lines</h4>
+          {lines.map((p, i) => (
+            <div className="lineitem" key={`l${i}`}>
+              <span className="lineno">{p.line}</span>
+              <div>
+                {p.original && <p className="zh">{p.original}</p>}
+                <p>{p.text}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+    </div>
+  )
+}
 
 export function StudyPanel() {
   const selected = useApp((s) => s.selected)
@@ -26,7 +70,7 @@ export function StudyPanel() {
   const h = HEXAGRAMS[selected]
   const { lower, upper } = trigramsOf(h)
   const rel = relationsOf(selected)
-  const text = getStudyText(h.kw)
+  const lenses = availableLenses(h.kw)
 
   const jump = (value: number) => select(value)
 
@@ -101,17 +145,38 @@ export function StudyPanel() {
           </div>
         )}
         {tab === 'text' && (
-          <p className="placeholder">
-            {text
-              ? text.judgment
-              : 'The classical text arrives with the content milestone (public-domain translation plus original hanzi).'}
-          </p>
+          <>
+            <PassageList kw={h.kw} lens="confucian" />
+            <p className="attrib">{SOURCES['legge-1882'].about}</p>
+          </>
         )}
-        {tab === 'notes' && (
-          <p className="placeholder">
-            Reserved for your own study notes. The notes source is pluggable — the vault importer
-            lands here when you're ready to wire it.
-          </p>
+        {tab === 'lenses' && (
+          <>
+            {lenses
+              .filter((l) => l !== 'confucian')
+              .map((l) => {
+                const cov = coverageFor(h.kw, 'chanjie-ouyi')
+                return (
+                  <div key={l}>
+                    <div className="lenshead">
+                      <span className="lenscn">{LENS_LABELS[l].hanzi}</span>
+                      <span className="lensname">{LENS_LABELS[l].label}</span>
+                      <span className="lensblurb">{LENS_LABELS[l].blurb}</span>
+                    </div>
+                    {l === 'buddhist' && cov.lines < 6 && (
+                      <p className="thin">
+                        Line-by-line commentary is {cov.lines === 0 ? 'not separated' : `only separated for ${cov.lines} of 6 lines`} in
+                        this hexagram — the rest reads as continuous commentary.
+                      </p>
+                    )}
+                    <PassageList kw={h.kw} lens={l} />
+                  </div>
+                )
+              })}
+            {lenses.filter((l) => l !== 'confucian').length === 0 && (
+              <p className="placeholder">No other tradition has been wired for this hexagram yet.</p>
+            )}
+          </>
         )}
         {tab === 'oracle' && (
           <p className="placeholder">

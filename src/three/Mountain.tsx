@@ -746,10 +746,13 @@ export function Mountain() {
   const textures = useMemo(() => buildGlyphTextures(), [])
   const halo = useMemo(() => buildHaloTexture(), [])
 
-  // dev hook for the screenshot harness
+  // dev hooks for the screenshot harness
+  const setStudyOpen = useApp((s) => s.setStudyOpen)
   useEffect(() => {
-    ;(window as unknown as Record<string, unknown>).__select = select
-  }, [select])
+    const w = window as unknown as Record<string, unknown>
+    w.__select = select
+    w.__study = setStudyOpen
+  }, [select, setStudyOpen])
 
   return (
     <group onPointerMissed={() => select(null)}>

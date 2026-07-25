@@ -435,6 +435,94 @@ button {
   padding-top: 6px;
 }
 
+.passages {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.passage h4 {
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 400;
+  margin: 0 0 8px;
+}
+
+.passage p {
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0 0 10px;
+}
+
+.passage .zh {
+  font-family: var(--hanzi);
+  font-size: 13.5px;
+  color: var(--dim);
+  line-height: 1.85;
+}
+
+.lineitem {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid color-mix(in srgb, var(--yang) 10%, transparent);
+}
+
+.lineitem .lineno {
+  font-size: 11px;
+  color: var(--mark);
+  padding-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lenshead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 4px 0 14px;
+}
+
+.lenshead .lenscn {
+  font-family: var(--hanzi);
+  font-size: 19px;
+  color: var(--mark);
+}
+
+.lenshead .lensname {
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.lenshead .lensblurb {
+  flex-basis: 100%;
+  font-size: 12.5px;
+  color: var(--dim);
+  font-style: italic;
+}
+
+.thin {
+  font-size: 12px;
+  color: var(--dim);
+  border-left: 2px solid color-mix(in srgb, var(--mark) 45%, transparent);
+  padding: 4px 0 4px 11px;
+  margin: 0 0 16px;
+}
+
+.attrib {
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--yang) 10%, transparent);
+  font-size: 11.5px;
+  color: var(--dim);
+  line-height: 1.6;
+  font-style: italic;
+}
+
 .placeholder {
   font-size: 13.5px;
   color: var(--dim);
