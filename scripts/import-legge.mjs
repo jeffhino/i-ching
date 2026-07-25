@@ -84,6 +84,8 @@ for (const h of raw) {
     const hasLegge = LEGGE_MARKERS.some((m) => low.includes(m))
     const wilhelmHits = WILHELM_MARKERS.filter((m) => low.includes(m))
     if (wilhelmHits.length && !hasLegge) {
+      // mark it in the emitted data so the app can refuse to render it
+      p.needsReview = `suspect non-Legge phrasing: "${wilhelmHits.join('", "')}"`
       flags.push({
         kw: h.number,
         issue: `suspect non-Legge phrasing in ${p.role}${p.line ? ' ' + p.line : ''}: "${wilhelmHits.join('", "')}"`,
