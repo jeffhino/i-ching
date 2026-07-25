@@ -1,0 +1,728 @@
+import { useEffect, useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import { Html, Line, OrbitControls } from '@react-three/drei'
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { easing } from 'maath'
+import { HEXAGRAMS } from '../data/hexagrams'
+import { yangCount, inverse, complement, nuclear } from '../data/relations'
+import { useApp, useTokens } from '../store'
+import { buildGlyphTextures, buildHaloTexture } from './glyphs'
+import { phys, body } from './physics'
+
+const REDUCED =
+  typeof window !== 'undefined' &&
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/* ------------------------------------------------------------------ layout */
+
+const TIER_RADIUS = [0, 3.7, 5.7, 6.5, 5.7, 3.7, 0]
+const TIER_HEIGHT = 2.6
+
+export const POSITIONS: THREE.Vector3[] = (() => {
+  const tiers: number[][] = [[], [], [], [], [], [], []]
+  for (let v = 0; v < 64; v++) tiers[yangCount(v)].push(v)
+  const out: THREE.Vector3[] = new Array(64)
+  tiers.forEach((row, t) => {
+    row.sort((a, b) => a - b)
+    row.forEach((v, i) => {
+      const angle = (i / row.length) * Math.PI * 2 + t * 0.42
+      const r = TIER_RADIUS[t]
+      out[v] = new THREE.Vector3(
+        Math.cos(angle) * r,
+        (t - 3) * TIER_HEIGHT,
+        Math.sin(angle) * r,
+      )
+    })
+  })
+  return out
+})()
+
+/** Live node positions: layout anchor + spring offset, written each frame */
+export const LIVE_POS: THREE.Vector3[] = POSITIONS.map((p) => p.clone())
+
+/** Steps the coupled spring network once per frame, before nodes render */
+function PhysicsStepper() {
+  useFrame((state, dt) => {
+    phys.step(dt, state.clock.elapsedTime, !REDUCED)
+  }, -1)
+  return null
+}
+
+/** The mountain as one swaying body: soft rigid offset + faint pendulum tilt */
+function BodySway({ children }: { children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null!)
+  useFrame(() => {
+    ref.current.position.copy(body.offset)
+    ref.current.rotation.x = body.rotX
+    ref.current.rotation.z = body.rotZ
+  })
+  return <group ref={ref}>{children}</group>
+}
+
+/* --------------------------------------------------------------- atmosphere */
+
+function Atmosphere() {
+  const tokens = useTokens()
+  const scene = useThree((s) => s.scene)
+  const target = useMemo(() => new THREE.Color(), [])
+  useMemo(() => {
+    if (!(scene.background instanceof THREE.Color)) scene.background = new THREE.Color(tokens.void)
+    if (!scene.fog) scene.fog = new THREE.Fog(tokens.void, 11, 34)
+  }, [scene, tokens.void])
+  useFrame((_, dt) => {
+    target.set(tokens.void)
+    easing.dampC(scene.background as THREE.Color, target, 0.6, dt)
+    if (scene.fog) easing.dampC(scene.fog.color, target, 0.6, dt)
+  })
+  return null
+}
+
+/** Slow-drifting motes, visible in proportion to the theme's glow budget */
+function Dust() {
+  const tokens = useTokens()
+  const group = useRef<THREE.Points>(null!)
+  const mat = useRef<THREE.PointsMaterial>(null!)
+  const geometry = useMemo(() => {
+    const n = 420
+    const pos = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      const r = 4 + Math.random() * 11
+      const a = Math.random() * Math.PI * 2
+      pos[i * 3] = Math.cos(a) * r
+      pos[i * 3 + 1] = (Math.random() - 0.5) * 17
+      pos[i * 3 + 2] = Math.sin(a) * r
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+    return g
+  }, [])
+  useFrame((state, dt) => {
+    if (!REDUCED) group.current.rotation.y = state.clock.elapsedTime * 0.008
+    easing.dampC(mat.current.color, colorScratch.set(tokens.yang), 0.6, dt)
+    easing.damp(mat.current, 'opacity', 0.07 + tokens.glow * 0.16, 0.6, dt)
+  })
+  return (
+    <points ref={group} geometry={geometry}>
+      <pointsMaterial ref={mat} size={0.028} sizeAttenuation transparent depthWrite={false} />
+    </points>
+  )
+}
+const colorScratch = new THREE.Color()
+const springScratch = new THREE.Vector3()
+
+/** Seven faint tier rings — the mountain's contour lines */
+function TierRings() {
+  const tokens = useTokens()
+  const rings = useMemo(
+    () =>
+      TIER_RADIUS.map((r, t) => {
+        if (r === 0) return null
+        const pts: [number, number, number][] = []
+        for (let i = 0; i <= 96; i++) {
+          const a = (i / 96) * Math.PI * 2
+          pts.push([Math.cos(a) * r, (t - 3) * TIER_HEIGHT, Math.sin(a) * r])
+        }
+        return pts
+      }),
+    [],
+  )
+  return (
+    <group>
+      {rings.map(
+        (pts, t) =>
+          pts && (
+            <Line
+              key={t}
+              points={pts}
+              color={tokens.dim}
+              transparent
+              opacity={0.07}
+              lineWidth={0.6}
+            />
+          ),
+      )}
+    </group>
+  )
+}
+
+/* ------------------------------------------------------------------ lattice */
+
+function Lattice() {
+  const tokens = useTokens()
+  const mat = useRef<THREE.LineBasicMaterial>(null!)
+  const { geometry, edges } = useMemo(() => {
+    const pairs: [number, number][] = []
+    for (let a = 0; a < 64; a++) {
+      for (let bit = 0; bit < 6; bit++) {
+        const b = a ^ (1 << bit)
+        if (b > a) pairs.push([a, b])
+      }
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(pairs.length * 6), 3))
+    return { geometry: g, edges: pairs }
+  }, [])
+  useFrame((_, dt) => {
+    // edges follow the springing nodes so the web deforms as one fabric
+    const attr = geometry.attributes.position as THREE.BufferAttribute
+    const arr = attr.array as Float32Array
+    for (let i = 0; i < edges.length; i++) {
+      const [a, b] = edges[i]
+      const pa = LIVE_POS[a]
+      const pb = LIVE_POS[b]
+      arr[i * 6] = pa.x
+      arr[i * 6 + 1] = pa.y
+      arr[i * 6 + 2] = pa.z
+      arr[i * 6 + 3] = pb.x
+      arr[i * 6 + 4] = pb.y
+      arr[i * 6 + 5] = pb.z
+    }
+    attr.needsUpdate = true
+    easing.dampC(
+      mat.current.color,
+      colorScratch.set(tokens.field).lerp(new THREE.Color(tokens.yang), 0.6),
+      0.5,
+      dt,
+    )
+  })
+  return (
+    <lineSegments geometry={geometry}>
+      <lineBasicMaterial ref={mat} transparent opacity={0.14} depthWrite={false} />
+    </lineSegments>
+  )
+}
+
+const SWAY_SEGMENTS = 14
+const swayA = new THREE.Vector3()
+const swayB = new THREE.Vector3()
+const swayMid = new THREE.Vector3()
+const swayPerp = new THREE.Vector3()
+const swayPt = new THREE.Vector3()
+
+interface SwayThreadProps {
+  a: number
+  b: number
+  seed: number
+  color: string
+  lineWidth: number
+  opacity?: number
+  dashed?: boolean
+  dashSize?: number
+  gapSize?: number
+  trimStart?: number
+}
+
+/** A living thread: quadratic curve whose midpoint sways on a slow breeze,
+ *  endpoints tracking the spring-displaced nodes. */
+function SwayThread({ a, b, seed, color, lineWidth, opacity = 1, dashed, dashSize, gapSize, trimStart = 0 }: SwayThreadProps) {
+  const ref = useRef<import('three-stdlib').Line2>(null!)
+  useFrame((state) => {
+    const line = ref.current
+    if (!line) return
+    const t = state.clock.elapsedTime
+    swayB.copy(LIVE_POS[b])
+    swayA.copy(POSITIONS[a])
+    if (trimStart > 0) {
+      swayPerp.copy(swayB).sub(swayA)
+      const len = swayPerp.length()
+      if (len > 0.001) swayA.addScaledVector(swayPerp.normalize(), Math.min(trimStart, len * 0.45))
+    }
+    swayMid.copy(swayA).add(swayB).multiplyScalar(0.5)
+    if (!REDUCED) {
+      const span = swayA.distanceTo(swayB)
+      const amp = Math.min(0.05 + span * 0.02, 0.22)
+      swayPerp.set(swayB.z - swayA.z, 0, -(swayB.x - swayA.x)).normalize()
+      swayMid.addScaledVector(swayPerp, Math.sin(t * 0.55 + seed * 2.1) * amp)
+      swayMid.y += Math.sin(t * 0.42 + seed * 3.7) * amp * 0.6 - span * 0.02
+    }
+    const pts: number[] = []
+    for (let i = 0; i <= SWAY_SEGMENTS; i++) {
+      const u = i / SWAY_SEGMENTS
+      const w = 1 - u
+      swayPt.set(
+        w * w * swayA.x + 2 * w * u * swayMid.x + u * u * swayB.x,
+        w * w * swayA.y + 2 * w * u * swayMid.y + u * u * swayB.y,
+        w * w * swayA.z + 2 * w * u * swayMid.z + u * u * swayB.z,
+      )
+      pts.push(swayPt.x, swayPt.y, swayPt.z)
+    }
+    line.geometry.setPositions(pts)
+    if (dashed) line.computeLineDistances()
+  })
+  return (
+    <Line
+      ref={ref}
+      points={[POSITIONS[a], POSITIONS[b]]}
+      color={color}
+      lineWidth={lineWidth}
+      transparent
+      opacity={opacity}
+      dashed={dashed}
+      dashSize={dashSize}
+      gapSize={gapSize}
+    />
+  )
+}
+
+function Threads() {
+  const tokens = useTokens()
+  const selected = useApp((s) => s.selected)
+  const threads = useApp((s) => s.threads)
+  const cardLine = useApp((s) => s.cardLine)
+  if (selected === null) return null
+  const nodes: React.ReactNode[] = []
+  for (let bit = 0; bit < 6; bit++) {
+    const nb = selected ^ (1 << bit)
+    const hot = cardLine === bit
+    nodes.push(
+      <SwayThread
+        key={`c${nb}-${hot}`}
+        a={selected}
+        b={nb}
+        seed={bit}
+        color={hot ? tokens.mark : tokens.yang}
+        lineWidth={hot ? 2.4 : 1.2}
+        opacity={hot ? 0.95 : 0.4}
+        trimStart={1.55}
+      />,
+    )
+  }
+  const inv = inverse(selected)
+  if (threads.inverse && inv !== selected)
+    nodes.push(
+      <SwayThread key="inv" a={selected} b={inv} seed={7} color={tokens.yin} lineWidth={1.3} dashed dashSize={0.3} gapSize={0.2} />,
+    )
+  const comp = complement(selected)
+  if (threads.complement)
+    nodes.push(
+      <SwayThread key="comp" a={selected} b={comp} seed={8} color={tokens.yin} lineWidth={1.3} dashed dashSize={0.07} gapSize={0.18} />,
+    )
+  const nuc = nuclear(selected)
+  if (threads.nuclear && nuc !== selected)
+    nodes.push(
+      <SwayThread key="nuc" a={selected} b={nuc} seed={9} color={tokens.mark} lineWidth={2.2} opacity={0.45} />,
+    )
+  return <group>{nodes}</group>
+}
+
+/* -------------------------------------------------------------------- nodes */
+
+function Nodes({ textures, halo }: { textures: THREE.Texture[]; halo: THREE.Texture }) {
+  const selected = useApp((s) => s.selected)
+  return (
+    <group>
+      {HEXAGRAMS.map((h) => (
+        <GlyphNode
+          key={h.value}
+          value={h.value}
+          texture={textures[h.value]}
+          halo={halo}
+          hidden={selected === h.value}
+        />
+      ))}
+    </group>
+  )
+}
+
+/**
+ * A node rests as a soft point of light; its glyph resolves out of the halo
+ * by relevance — camera proximity, hover, neighborhood of the selection, or
+ * being the destination of a hovered changing line.
+ */
+function GlyphNode({
+  value,
+  texture,
+  halo,
+  hidden,
+}: {
+  value: number
+  texture: THREE.Texture
+  halo: THREE.Texture
+  hidden: boolean
+}) {
+  const tokens = useTokens()
+  const glyphRef = useRef<THREE.Sprite>(null!)
+  const haloRef = useRef<THREE.Sprite>(null!)
+  const glyphMat = useRef<THREE.SpriteMaterial>(null!)
+  const haloMat = useRef<THREE.SpriteMaterial>(null!)
+  const select = useApp((s) => s.select)
+  const hover = useApp((s) => s.hover)
+  const hovered = useApp((s) => s.hovered) === value
+  const selected = useApp((s) => s.selected)
+  const cardLine = useApp((s) => s.cardLine)
+  const isNeighbor = selected !== null && yangCount(selected ^ value) === 1
+  const isChangeTarget = selected !== null && cardLine !== null && value === (selected ^ (1 << cardLine))
+
+  const tier = yangCount(value)
+  const phase = value * 2.399963
+  const target = useMemo(() => new THREE.Color(), [])
+  const groupRef = useRef<THREE.Group>(null!)
+  const dragging = useRef(false)
+  const dragPlane = useMemo(() => new THREE.Plane(), [])
+  const dragPoint = useMemo(() => new THREE.Vector3(), [])
+  const camera = useThree((st) => st.camera)
+  const controls = useThree((st) => st.controls) as unknown as { enabled: boolean } | null
+
+  // a selection plucks its own node; the network carries the ripple outward
+  useEffect(() => {
+    if (REDUCED || selected !== value) return
+    phys.impulse(value, springScratch.set(0, 0.9, 0))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected])
+
+  useFrame((state, dt) => {
+    groupRef.current.position.copy(POSITIONS[value]).add(phys.offset[value])
+    LIVE_POS[value].copy(groupRef.current.position)
+
+    // shared tint: tier-graded ink, overridden by attention states
+    if (isChangeTarget) target.set(tokens.mark)
+    else if (hovered) target.set(tokens.text)
+    else target.set(tokens.field).lerp(colorScratch.set(tokens.yang), 0.38 + (tier / 6) * 0.62)
+    easing.dampC(glyphMat.current.color, target, 0.3, dt)
+    easing.dampC(haloMat.current.color, target, 0.3, dt)
+
+    // relevance: how much the glyph has resolved out of the light
+    const d = state.camera.position.distanceTo(POSITIONS[value])
+    const proximity = Math.min(1, Math.max(0, (11 - d) / 4.5))
+    const relevance = hidden
+      ? 0
+      : Math.max(proximity * 0.9, isNeighbor ? 0.9 : 0, hovered || isChangeTarget ? 1 : 0)
+
+    const breath = REDUCED ? 0 : Math.sin(state.clock.elapsedTime * 0.5 + phase) * 0.07
+    const base = tier === 0 || tier === 6 ? 0.95 : 0.72
+    const emphasis = isChangeTarget ? 1.5 : hovered ? 1.3 : isNeighbor ? 1.12 : 1
+
+    // glyph: fades and swells in as it resolves
+    easing.damp(glyphMat.current, 'opacity', relevance * (0.45 + (tier / 6) * 0.55), 0.22, dt)
+    easing.damp3(glyphRef.current.scale, base * emphasis * (0.82 + relevance * 0.18) * (1 + breath * 0.1), 0.18, dt)
+
+    // halo: the resting form; dims as the glyph takes over, breathes when idle
+    const haloBase = (tier === 0 || tier === 6 ? 0.52 : 0.4) * emphasis * (1 - relevance * 0.3)
+    easing.damp3(haloRef.current.scale, haloBase * (1 + breath * 0.5), 0.2, dt)
+    easing.damp(
+      haloMat.current,
+      'opacity',
+      hidden ? 0 : (0.72 + (tier / 6) * 0.26 + breath) * (1 - relevance * 0.55),
+      0.22,
+      dt,
+    )
+  })
+
+  return (
+    <group
+      ref={groupRef}
+      position={POSITIONS[value]}
+      onClick={(e) => {
+        e.stopPropagation()
+        if (e.delta > 5) return
+        select(value)
+      }}
+      onPointerDown={(e) => {
+        if (REDUCED) return
+        e.stopPropagation()
+        dragging.current = true
+        phys.beginDrag(value)
+        if (controls) controls.enabled = false
+        camera.getWorldDirection(springScratch)
+        dragPlane.setFromNormalAndCoplanarPoint(springScratch, POSITIONS[value])
+        ;(e.target as Element).setPointerCapture?.(e.pointerId)
+        document.body.style.cursor = 'grabbing'
+      }}
+      onPointerMove={(e) => {
+        if (!dragging.current) return
+        e.stopPropagation()
+        if (e.ray.intersectPlane(dragPlane, dragPoint)) {
+          phys.dragTo(value, dragPoint.sub(POSITIONS[value]).sub(body.offset))
+        }
+      }}
+      onPointerUp={(e) => {
+        if (!dragging.current) return
+        dragging.current = false
+        phys.endDrag()
+        if (controls) controls.enabled = true
+        ;(e.target as Element).releasePointerCapture?.(e.pointerId)
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation()
+        hover(value)
+        if (!REDUCED && !dragging.current)
+          phys.impulse(value, springScratch.copy(e.ray.direction).multiplyScalar(0.22))
+        document.body.style.cursor = 'pointer'
+      }}
+      onPointerOut={() => {
+        hover(null)
+        if (!dragging.current) document.body.style.cursor = ''
+      }}
+    >
+      <sprite ref={haloRef}>
+        <spriteMaterial ref={haloMat} map={halo} transparent depthWrite={false} toneMapped={false} />
+      </sprite>
+      <sprite ref={glyphRef}>
+        <spriteMaterial ref={glyphMat} map={texture} transparent depthWrite={false} toneMapped={false} />
+      </sprite>
+      {hovered && !hidden && (
+        <Html position={[0, -0.75, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+          <div className="node-tip">
+            <span className="nl-hanzi">{HEXAGRAMS[value].hanzi}</span>
+            <span className="nl-name">
+              {HEXAGRAMS[value].kw} · {HEXAGRAMS[value].english}
+            </span>
+          </div>
+        </Html>
+      )}
+    </group>
+  )
+}
+
+/* ----------------------------------------------------- selected hexagram card */
+
+const LINE_W = 1.5
+const LINE_H = 0.17
+const LINE_D = 0.05
+const LINE_GAP = 0.36
+const HALF_W = (LINE_W - 0.34) / 2
+
+function HexCard() {
+  const tokens = useTokens()
+  const selected = useApp((s) => s.selected)
+  const select = useApp((s) => s.select)
+  const camera = useThree((s) => s.camera)
+  const group = useRef<THREE.Group>(null!)
+  const hoverLine = useApp((s) => s.cardLine)
+  const setHoverLine = useApp((s) => s.setCardLine)
+  const spawnRef = useRef(0)
+
+  useEffect(() => {
+    spawnRef.current = performance.now() / 1000
+  }, [selected])
+
+  useFrame((state) => {
+    if (!group.current) return
+    group.current.quaternion.copy(camera.quaternion)
+    if (!REDUCED) {
+      const t = state.clock.elapsedTime
+      group.current.rotateZ(Math.sin(t * 0.45) * 0.006)
+      const breath = 1 + Math.sin(t * 0.55) * 0.006
+      group.current.scale.setScalar(breath)
+    }
+  })
+
+  if (selected === null) return null
+  const h = HEXAGRAMS[selected]
+
+  return (
+    <group ref={group} position={POSITIONS[selected]}>
+      {Array.from({ length: 6 }, (_, i) => {
+        const yang = Boolean(selected & (1 << i))
+        const y = (i - 2.5) * LINE_GAP
+        return (
+          <LineBar
+            key={`${selected}-${i}`}
+            index={i}
+            yang={yang}
+            y={y}
+            hovered={hoverLine === i}
+            spawnRef={spawnRef}
+            color={hoverLine === i ? tokens.mark : yang ? tokens.yang : tokens.yin}
+            onClick={() => select(selected ^ (1 << i))}
+            onHover={(on) => {
+              setHoverLine(on ? i : null)
+              document.body.style.cursor = on ? 'pointer' : ''
+            }}
+          />
+        )
+      })}
+      <Html position={[0, -1.55, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+        <div className="node-label">
+          <span className="nl-hanzi">{h.hanzi}</span>
+          <span className="nl-name">
+            {h.kw} · {h.english}
+          </span>
+          <span className="nl-hint">{hoverLine !== null ? `change line ${hoverLine + 1}` : 'click a line to change it'}</span>
+        </div>
+      </Html>
+    </group>
+  )
+}
+
+interface LineBarProps {
+  index: number
+  yang: boolean
+  y: number
+  hovered: boolean
+  color: string
+  spawnRef: React.RefObject<number>
+  onClick: () => void
+  onHover: (on: boolean) => void
+}
+
+function LineBar({ index, yang, y, hovered, color, spawnRef, onClick, onHover }: LineBarProps) {
+  const group = useRef<THREE.Group>(null!)
+  const mats = useRef<THREE.MeshBasicMaterial[]>([])
+  mats.current = []
+
+  useFrame((_, dt) => {
+    const t = performance.now() / 1000 - spawnRef.current
+    const p = REDUCED ? 1 : Math.min(1, Math.max(0, (t - index * 0.06) / 0.28))
+    const ease = 1 - Math.pow(1 - p, 3)
+    group.current.scale.x = 0.01 + ease * 0.99
+    for (const m of mats.current) {
+      easing.dampC(m.color, colorScratch.set(color), 0.15, dt)
+      m.opacity = ease
+    }
+  })
+
+  const bar = (w: number, x: number, key: string) => (
+    <mesh key={key} position={[x, 0, 0]}>
+      <boxGeometry args={[w, LINE_H, LINE_D]} />
+      <meshBasicMaterial
+        ref={(m) => {
+          if (m) mats.current.push(m)
+        }}
+        transparent
+        toneMapped={false}
+      />
+    </mesh>
+  )
+
+  return (
+    <group
+      ref={group}
+      position={[0, y, 0]}
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+      onPointerOver={(e) => {
+        e.stopPropagation()
+        onHover(true)
+      }}
+      onPointerOut={() => onHover(false)}
+    >
+      {/* invisible hit area spanning the full line, easier to click */}
+      <mesh visible={false}>
+        <boxGeometry args={[LINE_W + 0.3, LINE_GAP * 0.9, 0.3]} />
+      </mesh>
+      {yang
+        ? [bar(LINE_W, 0, 'full')]
+        : [bar(HALF_W, -(LINE_W - HALF_W) / 2, 'l'), bar(HALF_W, (LINE_W - HALF_W) / 2, 'r')]}
+      {hovered && (
+        <mesh position={[0, 0, -0.04]}>
+          <planeGeometry args={[LINE_W + 0.24, LINE_H + 0.18]} />
+          <meshBasicMaterial color={color} transparent opacity={0.18} toneMapped={false} depthWrite={false} />
+        </mesh>
+      )}
+    </group>
+  )
+}
+
+/* ------------------------------------------------------------------- camera */
+
+function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
+  const selected = useApp((s) => s.selected)
+  const camera = useThree((s) => s.camera)
+  const flying = useRef(false)
+  const desired = useMemo(() => new THREE.Vector3(), [])
+  const targetV = useMemo(() => new THREE.Vector3(), [])
+
+  useEffect(() => {
+    if (selected !== null) flying.current = true
+  }, [selected])
+
+  useEffect(() => {
+    const ctrl = controls.current
+    if (!ctrl) return
+    const stop = () => {
+      flying.current = false
+    }
+    ctrl.addEventListener('start', stop)
+    return () => ctrl.removeEventListener('start', stop)
+  }, [controls])
+
+  useFrame((_, dt) => {
+    const ctrl = controls.current
+    if (!ctrl) return
+    targetV.copy(selected !== null ? POSITIONS[selected] : ORIGIN)
+    easing.damp3(ctrl.target, targetV, 0.5, dt)
+
+    if (selected !== null && flying.current) {
+      const p = POSITIONS[selected]
+      const out = desired.set(p.x, 0, p.z)
+      if (out.lengthSq() < 0.01) out.set(camera.position.x, 0, camera.position.z)
+      out.normalize().multiplyScalar(5.2)
+      desired.set(p.x + out.x, p.y + 0.4, p.z + out.z)
+      easing.damp3(camera.position, desired, 0.7, dt)
+      if (camera.position.distanceTo(desired) < 0.08) flying.current = false
+    }
+    ctrl.update()
+  })
+  return null
+}
+const ORIGIN = new THREE.Vector3(0, 0, 0)
+
+/* ------------------------------------------------------------------ effects */
+
+function Effects() {
+  const tokens = useTokens()
+  const isDarkish = useMemo(() => new THREE.Color(tokens.void).getHSL({ h: 0, s: 0, l: 0 }).l < 0.5, [tokens.void])
+  return (
+    <EffectComposer multisampling={4}>
+      <Bloom
+        intensity={isDarkish ? 0.4 + tokens.glow * 0.6 : 0.12}
+        luminanceThreshold={isDarkish ? 0.38 : 0.8}
+        luminanceSmoothing={0.35}
+        mipmapBlur
+        radius={0.6}
+      />
+      <Vignette eskil={false} offset={0.22} darkness={isDarkish ? 0.62 : 0.22} />
+    </EffectComposer>
+  )
+}
+
+/* --------------------------------------------------------------------- root */
+
+export function Mountain() {
+  const select = useApp((s) => s.select)
+  const selected = useApp((s) => s.selected)
+  const controls = useRef<OrbitControlsImpl>(null)
+  const textures = useMemo(() => buildGlyphTextures(), [])
+  const halo = useMemo(() => buildHaloTexture(), [])
+
+  // dev hook for the screenshot harness
+  useEffect(() => {
+    ;(window as unknown as Record<string, unknown>).__select = select
+  }, [select])
+
+  return (
+    <group onPointerMissed={() => select(null)}>
+      <PhysicsStepper />
+      <Atmosphere />
+      <Dust />
+      <BodySway>
+        <TierRings />
+        <Lattice />
+        <Threads />
+        <Nodes textures={textures} halo={halo} />
+        <HexCard />
+      </BodySway>
+      <OrbitControls
+        ref={controls}
+        makeDefault
+        enableDamping
+        dampingFactor={0.045}
+        rotateSpeed={0.55}
+        zoomSpeed={0.65}
+        enablePan={false}
+        autoRotate={!REDUCED && selected === null}
+        autoRotateSpeed={0.25}
+        minDistance={3.2}
+        maxDistance={30}
+      />
+      <CameraRig controls={controls} />
+      <Effects />
+    </group>
+  )
+}

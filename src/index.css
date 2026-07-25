@@ -1,0 +1,442 @@
+:root {
+  /* filled in by App from the active theme; Ink dark as fallback */
+  --void: #0e0d0b;
+  --field: #16140f;
+  --panel: #1d1b18;
+  --yang: #e9e4d8;
+  --yin: #9c9486;
+  --mark: #c13a21;
+  --text: #e9e4d8;
+  --dim: #9c9486;
+
+  --serif: 'Hoefler Text', 'Iowan Old Style', Palatino, Georgia, serif;
+  --hanzi: 'Songti SC', 'Kaiti SC', serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--serif);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+.app {
+  position: relative;
+  height: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 14px 22px;
+  border-bottom: 1px solid color-mix(in srgb, var(--yang) 12%, transparent);
+  background: color-mix(in srgb, var(--void) 72%, transparent);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.6s ease, border-color 0.6s ease;
+}
+
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.wordmark .yi {
+  font-family: var(--hanzi);
+  font-size: 20px;
+}
+
+.wordmark .nm {
+  font-size: 12.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-select {
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid color-mix(in srgb, var(--yang) 15%, transparent);
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background-color 0.6s ease, color 0.6s ease;
+}
+
+.mode-toggle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--yang) 15%, transparent);
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.mode-toggle:hover {
+  color: var(--text);
+}
+
+/* ---------- rail ---------- */
+.rail {
+  position: absolute;
+  left: 0;
+  top: 61px;
+  bottom: 49px;
+  width: 168px;
+  padding: 20px 0;
+  border-right: 1px solid color-mix(in srgb, var(--yang) 9%, transparent);
+  background: color-mix(in srgb, var(--void) 55%, transparent);
+  backdrop-filter: blur(8px);
+  transition: background-color 0.6s ease;
+}
+
+.rail-title {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 0 20px 10px;
+}
+
+.rail-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  padding: 9px 20px;
+  font-size: 13px;
+  color: var(--dim);
+  text-align: left;
+}
+
+.rail-item.on {
+  color: var(--text);
+}
+
+.rail-item.off {
+  opacity: 0.55;
+}
+
+.rail-item:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.rail-item:not(:disabled):hover {
+  color: var(--text);
+}
+
+.rail-cn {
+  font-family: var(--hanzi);
+  font-size: 12px;
+  color: var(--dim);
+  margin-left: auto;
+}
+
+/* ---------- info strip ---------- */
+.infostrip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 13px 22px;
+  border-top: 1px solid color-mix(in srgb, var(--yang) 12%, transparent);
+  background: color-mix(in srgb, var(--void) 72%, transparent);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.6s ease, border-color 0.6s ease;
+}
+
+.strip-hanzi {
+  font-family: var(--hanzi);
+  font-size: 17px;
+  color: var(--mark);
+}
+
+.strip-name {
+  font-size: 14px;
+}
+
+.dimtext {
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.studybtn {
+  margin-left: auto;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mark);
+  border: 1px solid var(--mark);
+  border-radius: 4px;
+  padding: 6px 16px;
+}
+
+.studybtn:hover {
+  background: color-mix(in srgb, var(--mark) 12%, transparent);
+}
+
+/* ---------- hexagram figure ---------- */
+.hexfig {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0 auto;
+}
+
+.hexline {
+  height: 9px;
+  display: flex;
+  gap: 22px;
+}
+
+.hexline span {
+  flex: 1;
+  background: var(--yang);
+  transition: background-color 0.6s ease;
+}
+
+.hexline.yin span {
+  background: var(--yin);
+}
+
+/* ---------- 3D node label ---------- */
+.node-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px var(--void);
+  user-select: none;
+}
+
+.node-label .nl-hanzi {
+  font-family: var(--hanzi);
+  font-size: 22px;
+  color: var(--mark);
+}
+
+.node-label .nl-name {
+  font-size: 13px;
+  color: var(--text);
+  letter-spacing: 0.08em;
+}
+
+.node-label .nl-hint {
+  font-size: 10.5px;
+  color: var(--dim);
+  font-style: italic;
+}
+
+.node-tip {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--void) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--yang) 16%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.node-tip .nl-hanzi {
+  font-size: 15px;
+}
+
+.node-tip .nl-name {
+  font-size: 12px;
+}
+
+/* ---------- study panel ---------- */
+.study-panel {
+  position: absolute;
+  top: 61px;
+  right: 0;
+  bottom: 49px;
+  width: min(400px, 92vw);
+  overflow-y: auto;
+  padding: 30px 28px;
+  border-left: 1px solid color-mix(in srgb, var(--yang) 12%, transparent);
+  background: color-mix(in srgb, var(--field) 92%, transparent);
+  backdrop-filter: blur(14px);
+  transition: background-color 0.6s ease;
+}
+
+.study-close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  font-size: 22px;
+  color: var(--dim);
+  line-height: 1;
+}
+
+.study-close:hover {
+  color: var(--text);
+}
+
+.study-head {
+  text-align: center;
+  padding-bottom: 22px;
+}
+
+.sealstamp {
+  width: 54px;
+  height: 54px;
+  margin: 22px auto 8px;
+  border: 2.5px solid var(--mark);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  transform: rotate(-2.5deg);
+  font-family: var(--hanzi);
+  font-size: 28px;
+  color: var(--mark);
+}
+
+.study-name {
+  font-size: 14px;
+  letter-spacing: 0.2em;
+}
+
+.study-sub {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+}
+
+.study-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--yang) 14%, transparent);
+  margin-bottom: 18px;
+}
+
+.study-tab {
+  font-size: 12.5px;
+  padding: 9px 12px 8px;
+  color: var(--dim);
+  border-bottom: 2px solid transparent;
+}
+
+.study-tab .cn {
+  font-family: var(--hanzi);
+  margin-right: 7px;
+}
+
+.study-tab.on {
+  color: var(--text);
+  border-bottom-color: var(--mark);
+}
+
+.facts {
+  font-size: 13px;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--yang) 10%, transparent);
+}
+
+.fact.col {
+  flex-direction: column;
+}
+
+.fact .k {
+  color: var(--dim);
+}
+
+.fact .v {
+  text-align: right;
+}
+
+.fact .v.link {
+  color: var(--mark);
+  text-align: right;
+}
+
+.fact .v.link:hover {
+  text-decoration: underline;
+}
+
+.fact .tri {
+  font-size: 15px;
+  margin-left: 6px;
+}
+
+.neighbors {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.placeholder {
+  font-size: 13.5px;
+  color: var(--dim);
+  line-height: 1.65;
+}
+
+.placeholder code {
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .topbar,
+  .infostrip,
+  .rail,
+  .study-panel,
+  .theme-select,
+  .hexline span {
+    transition: none;
+  }
+}
