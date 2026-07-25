@@ -91,3 +91,56 @@ export function coverageFor(kw: number, sourceId: string): { passages: number; l
     lines: new Set(ps.filter((p) => p.role === 'line').map((p) => p.line)).size,
   }
 }
+
+/* ------------------------------------------------------------------- 焦氏易林 */
+
+import yilinRaw from './yilin.json'
+
+export interface YilinEntry {
+  /** King Wen number of the hexagram cast */
+  from: number
+  /** King Wen number of the hexagram it changes into */
+  to: number
+  verse: string
+  /** the anonymous Qing commentary printed with this edition */
+  note?: string
+  /** the received text is damaged; this verse also appears elsewhere */
+  duplicated?: boolean
+}
+
+/**
+ * 焦氏易林 — a verse for every ordered pair of hexagrams. Unlike every other
+ * source here it speaks about a *passage*, not a state, which is exactly what
+ * this app is built to show.
+ */
+export const YILIN_SOURCE: Source = {
+  id: 'yilin',
+  label: 'Forest of Changes',
+  lens: 'transformation',
+  about:
+    '焦氏易林, compiled around the turn of the first century — a verse for every one of the 4,096 ways one hexagram may become another. Traditionally ascribed to Jiao Yanshou, though the work is absent from the Han bibliography and Cui Zhuan (fl. 9–23) is the better candidate. The received text is damaged: many verses were duplicated to patch losses, and entries that repeat elsewhere are marked as such.',
+  provenance: {
+    sourceId: 'yilin',
+    license: 'public-domain',
+    method: 'transcription',
+    originalWork: '焦氏易林 (四部叢刊本, from a Yuan printing)',
+    retrievedFrom: 'zh.wikisource.org',
+  },
+}
+SOURCES.yilin = YILIN_SOURCE
+
+const YILIN: Map<number, YilinEntry> = (() => {
+  const m = new Map<number, YilinEntry>()
+  for (const e of yilinRaw as YilinEntry[]) m.set(e.from * 100 + e.to, e)
+  return m
+})()
+
+/** The verse for changing from one hexagram into another. */
+export function yilinFor(fromKw: number, toKw: number): YilinEntry | null {
+  return YILIN.get(fromKw * 100 + toKw) ?? null
+}
+
+export function yilinCoverage(): { entries: number; unique: number } {
+  const verses = new Set([...YILIN.values()].map((e) => e.verse))
+  return { entries: YILIN.size, unique: verses.size }
+}

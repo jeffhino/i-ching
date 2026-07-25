@@ -8,6 +8,7 @@ import { easing } from 'maath'
 import { HEXAGRAMS } from '../data/hexagrams'
 import { yangCount, inverse, complement, nuclear } from '../data/relations'
 import { useApp, useTokens } from '../store'
+import { yilinFor } from '../content/sources'
 import { buildGlyphTextures, buildHaloTexture } from './glyphs'
 import { phys, body } from './physics'
 
@@ -580,10 +581,17 @@ function HexCard() {
             {h.kw} · {h.english}
           </span>
           {previewTarget ? (
-            <span className="nl-hint">
-              {movingCount > 0 ? `${movingCount} moving` : `line ${(hoverLine ?? 0) + 1}`} → {previewTarget.kw} ·{' '}
-              {previewTarget.english}
-            </span>
+            <>
+              <span className="nl-hint">
+                {movingCount > 0 ? `${movingCount} moving` : `line ${(hoverLine ?? 0) + 1}`} → {previewTarget.kw} ·{' '}
+                {previewTarget.english}
+              </span>
+              {(() => {
+                // the Forest of Changes has a verse for this exact passage
+                const y = yilinFor(h.kw, previewTarget.kw)
+                return y ? <span className="nl-yilin">{y.verse}</span> : null
+              })()}
+            </>
           ) : (
             <span className="nl-hint">click a line to change it · shift-click to move several</span>
           )}
@@ -752,6 +760,7 @@ export function Mountain() {
     const w = window as unknown as Record<string, unknown>
     w.__select = select
     w.__study = setStudyOpen
+    w.__line = useApp.getState().setCardLine
   }, [select, setStudyOpen])
 
   return (

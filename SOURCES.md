@@ -22,20 +22,28 @@ it is a separately copyrighted derivative**, protected to roughly 2045, and the
 |---|---|---|---|
 | **Legge, SBE XVI, 2nd ed. 1899** | confucian | public domain, via an Unlicense edition | 64 judgments, 64 great images, 72 Tuan passages, 384 line statements, 1,108 of Legge's own notes |
 | **Ouyi Zhixu, 周易禪解 (c. 1640)** | buddhist | Chinese original public domain; English is our own translation | 64/64 hexagrams, 435 passages; line commentary separated for only 20 |
+| **焦氏易林 Jiaoshi Yilin (1st c.)** | transformation | public domain, from Wikisource 四部叢刊本 | 4,033 of 4,096 hexagram pairs, 97% of verses distinct |
+
+The Yilin needed three corrections the source does not announce. It spells a
+dozen hexagrams with variant graphs (剥 for 剝, 頥 for 頤, 离 for 離, 兊 for 兌,
+𢘆 for 恆). Its destination order is not dependable — one section lists 离 before
+坎, another after — so entries are matched by name against what has not yet been
+seen, not by scanning King Wen order. And **two hexagram glyphs in the source
+are simply wrong**: juan 10 prints hexagram 48's glyph where 39 belongs, juan 11
+prints hexagram 1's where 43 belongs. Hosts run in strict King Wen order four to
+a juan, so the sequence overrides the glyph and the importer logs the
+discrepancy.
+
+Note also: scholarship says only ~1,500 of the 4,096 verses are unique. Measured
+by exact string match, 97% are distinct — so that figure must refer to partial
+and formulaic overlap, not identical text. Entries that do repeat verbatim are
+marked `duplicated` rather than hidden.
 
 Legge is the **only complete public-domain English Yijing that includes the Ten
 Wings**. There is no second one. Everything else worth having is in copyright.
 
 ## Identified, not yet ingested
 
-- **焦氏易林 Jiaoshi Yilin** (Western Han / Xin, 1st c. BCE–1st c. CE). A verse
-  for *every* one of the 4,096 hexagram-to-hexagram transformations, including
-  self-transitions. This is the classical text shaped most like this app.
-  Complete and public domain on Wikisource as 焦氏易林 (四部叢刊本), 16 juan,
-  fetch verified. Caveat to surface in the UI: transmission damage means only
-  roughly 1,500 of the 4,096 verses are unique — expect duplicates, and say so.
-  Authorship traditionally 焦延壽 but the work is absent from the Han shu
-  bibliography; 崔篆 (fl. 9–23 CE) is the better candidate. Attribute cautiously.
 - **The Chinese core text and Ten Wings**, from Wikisource (73 subpages, all
   wings present). Note its own `{{Textquality|50%}}` proofreading warning.
 - **劉一明 Liu Yiming, 周易闡真** (1798) — the Taoist alchemical lens. Chinese

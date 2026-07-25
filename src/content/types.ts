@@ -48,6 +48,8 @@ export interface Source {
  * move is letting the reader hold one hexagram under several lenses at once.
  */
 export type Lens =
+  /** the oracle of transformations — a verse per hexagram pair */
+  | 'transformation'
   /** the bare Zhou oracle, before philosophy */
   | 'oracle'
   /** the Ten Wings and the Confucian moral reading */
@@ -62,6 +64,11 @@ export type Lens =
   | 'personal'
 
 export const LENS_LABELS: Record<Lens, { label: string; hanzi: string; blurb: string }> = {
+  transformation: {
+    label: 'Transformation',
+    hanzi: '林',
+    blurb: 'The Forest of Changes: a verse not for a hexagram but for a passage between two.',
+  },
   oracle: {
     label: 'Oracle',
     hanzi: '占',
