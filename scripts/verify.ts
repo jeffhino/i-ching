@@ -102,8 +102,19 @@ check('Contemplation (20) rulers include the fifth place', rulingLines(BY_KW[20]
 check('11 pairs with 12', structureOf(BY_KW[11].value).pair.kw === 12)
 check('64 pairs with 63', structureOf(BY_KW[64].value).pair.kw === 63)
 
+// taking the nucleus twice lands every hexagram in {1, 2, 63, 64}
+const attractors = new Set([1, 2, 63, 64])
+const doubled = new Set(HEXAGRAMS.map((h) => HEXAGRAMS[nuclear(nuclear(h.value))].kw))
+check('double nucleus lands in {1,2,63,64}', [...doubled].every((k) => attractors.has(k)))
+check('all four attractors are reached', doubled.size === 4)
+// one nuclear step has exactly 16 images
+check('single nucleus has 16 images', new Set(HEXAGRAMS.map((h) => nuclear(h.value))).size === 16)
+// the eight self-inverse hexagrams
+const selfInverse = HEXAGRAMS.filter((h) => inverse(h.value) === h.value).map((h) => h.kw).sort((a, b) => a - b)
+check('exactly 8 self-inverse hexagrams', selfInverse.join(',') === '1,2,27,28,29,30,61,62')
+
 if (failures === 0)
   console.log(
-    'all invariants hold — 64 hexagrams, King Wen pairing, relations, tiers, sovereign cycle, eight houses, line analysis',
+    'all invariants hold — 64 hexagrams, King Wen pairing, relations, nuclear attractors, tiers, sovereign cycle, eight houses, line analysis',
   )
 process.exit(failures ? 1 : 0)

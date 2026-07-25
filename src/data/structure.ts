@@ -47,9 +47,17 @@ export function lineName(position: number, yang: boolean): string {
 }
 
 /**
- * 卦主 ruling lines. The tradition's most reliable rules:
- * a lone line of its kind rules the hexagram it distinguishes (成卦之主), and
- * a central-and-correct fifth line governs (主卦之主).
+ * 卦主 ruling lines — HEURISTIC, not canonical.
+ *
+ * The tradition distinguishes 成卦之主 (the line that makes the hexagram what
+ * it is, regardless of position or virtue) from 主卦之主 (the line that
+ * governs it, which must be well-placed — almost always the fifth). The
+ * authoritative list is Li Guangdi's 周易折中 (1715), it is contested for
+ * several hexagrams, and it genuinely cannot be derived from the figure.
+ *
+ * What follows are the two rules that hold most reliably — a lone line of its
+ * kind rules the hexagram it distinguishes, and an occupied fifth place
+ * governs — and they should be replaced by the 折中 table as data.
  */
 export function rulingLines(value: number): number[] {
   const rulers = new Set<number>()
@@ -193,8 +201,14 @@ export interface ReadingRule {
 }
 
 /**
- * Zhu Xi's rules (易學啟蒙) for which text governs a cast, by how many lines move.
- * Returns the rule plus the specific line texts to consult.
+ * Zhu Xi's rules (易學啟蒙, 1186) for which text governs a cast.
+ *
+ * Two honest caveats. Zhu Xi's three-line rule defers to a chart rather than a
+ * formula (「有圖在後」), so what we give for that case is a summary, not his
+ * full procedure. And the rules are contested: 韓邦奇's 啟蒙意見 inverts the
+ * two- and four-line primacy. They are also a 12th-century systematisation —
+ * the ~22 divinations recorded in the 左傳 and 國語 do not obey them once
+ * more than one line moves.
  */
 export function readingRule(value: number, movingLines: number[]): {
   rule: string
@@ -323,6 +337,11 @@ export function structureOf(value: number): Structure {
   if (l2.centralAndCorrect && l5.centralAndCorrect)
     notes.push('Both central places are correctly occupied — the strongest structural position in the book.')
   if (nuclear(value) === value) notes.push('Its nuclear hexagram is itself: the situation contains only itself.')
+  // taking the nucleus twice lands every hexagram in {1, 2, 63, 64}
+  const nn = HEXAGRAMS[nuclear(nuclear(value))].kw
+  if ([1, 2, 63, 64].includes(hexagram.kw))
+    notes.push('One of the four hexagrams every other one drains into when its nucleus is taken twice.')
+  else notes.push(`Its nucleus taken twice gives ${nn} — as it must, for every hexagram.`)
   const sov = sovereignOf(hexagram.kw)
   if (sov) notes.push(`One of the twelve sovereign hexagrams — the ${sov.note}.`)
 
