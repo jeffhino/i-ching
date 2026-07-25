@@ -61,6 +61,23 @@ Wings**. There is no second one. Everything else worth having is in copyright.
   it enters the public domain in 2028 at the latest, and is interpretively
   dated anyway.
 
+## Licensing note on the Chan commentary
+
+Ouyi's 周易禪解 is a Ming text and its Chinese is public domain, but the two
+digital editions carry different terms:
+
+- **ctext.org** — where the bulk of our Chinese came from, via the user's own
+  earlier scrape. ctext's terms prohibit automated bulk download. We do not
+  re-scrape it; the existing extract is reused and the site is linked, not
+  crawled.
+- **CBETA** (`J20nB096`) — used only to repair four hexagrams (46, 49, 50, 51)
+  whose text the earlier scrape had lost. Its header states: *"Available for
+  non-commercial use when distributed with this header intact."* CBETA claims
+  its own editorial layer, specifically the modern punctuation. That is fine
+  for a personal study app. **If this ever ships commercially, this material
+  must be re-sourced or re-punctuated from an unpunctuated witness** — the
+  1600s text itself is free regardless.
+
 ## Cite, never reproduce
 
 Wilhelm/Baynes; Cleary (both the Buddhist and Taoist I Ching); Blofeld; Lynn's

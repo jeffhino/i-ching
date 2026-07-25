@@ -1,0 +1,57 @@
+{
+ "kw": 63,
+ "passages": [
+  {
+   "role": "judgment",
+   "original": "既濟。亨小。利貞。初吉終亂。\n君子之於事也。恭以濟傲。哀以濟易。儉以濟奢。凡事適得其中。則無不濟者矣。無不濟故亨。不惟在大。而亦及小。蓋無所不亨者也。然安不忘危。存不忘亡。治不忘亂。乃萬古之正理。試觀舟不覆于龍門。而覆於溝渠。馬不蹶於羊腸。而蹶於平地。豈謂溝渠平地反險於龍門羊腸哉。禍每生于不測。患莫甚於無備故也。故必利貞以持之。不然。方其初得既濟。皆以為吉。終必以此致亂。不可救矣。如水得火濟而可飲可用。然設不為之防閒。則火炎而水枯。水決而火滅。不反至于兩傷乎。",
+   "text": "After Completion. Success in what is small. It is advantageous to be firm and correct. At the beginning, good fortune; at the end, disorder.\n\nIn the superior man's handling of affairs, he uses reverence to remedy arrogance, grief to remedy perfunctory ease, thrift to remedy extravagance. When in every affair he exactly attains the mean, then there is nothing that is not carried across to completion. Since nothing is left uncompleted, there is success - not only in what is great but reaching to what is small as well, for there is nothing that does not succeed. Yet in safety not to forget danger, in survival not to forget perishing, in order not to forget disorder - this is the correct principle of all ages. Consider: a boat does not capsize at the Dragon Gate rapids but capsizes in a ditch; a horse does not stumble on the Sheep's Gut road but stumbles on level ground. Does this mean that ditches and level ground are more dangerous than the Dragon Gate and the Sheep's Gut? Rather, disaster is always born of the unforeseen, and no trouble is worse than being unprepared. Hence one must be firm and correct in order to hold it fast. Otherwise, when one has just attained completion at the outset and everyone takes it for good fortune, in the end this very thing will bring on disorder past remedy. It is like water that, completed by fire, can be drunk and used; yet if no barrier is provided against it, the fire blazes and the water dries up, the water bursts through and the fire is quenched - does this not end in mutual injury?"
+  },
+  {
+   "role": "commentary",
+   "kind": "tuan",
+   "original": "彖曰。既濟亨。小者亨也。利貞。剛柔正而位當也。初吉。柔得中也。終止則亂。其道窮也。\n小者尚亨。則大者不待言矣。六十四卦。惟此卦剛柔皆當其位。故貞。六二柔得其中。為離之主。以此濟水。水方成用。故初吉。然設以為既無不濟。便可終止。則必致水決火滅火炎水枯之亂。或任其火燼水竭。故曰其道窮也。",
+   "text": "The Tuan says: After Completion, success - what is small succeeds. 'It is advantageous to be firm and correct' - the firm and the yielding are correct and their positions are proper. 'At the beginning, good fortune' - the yielding obtains the center. If at the end one halts, there is disorder - its way comes to an end.\n\nIf even what is small succeeds, then what is great goes without saying. Among the sixty-four hexagrams, only in this one do the firm and the yielding all occupy their proper positions; hence 'correct.' The six in the second, yielding and obtaining the center, is the ruling line of Li (fire); with this it completes the water, and the water only then becomes useful; hence 'at the beginning, good fortune.' But suppose one thinks that since nothing is left uncompleted one may then halt at the end: this must bring on the disorder in which the water bursts through and quenches the fire, or the fire blazes and dries up the water; or else one simply lets the fire burn to ashes and the water run dry. Hence it says, 'its way comes to an end.'"
+  },
+  {
+   "role": "image",
+   "original": "象曰。水在火上。既濟。君子以思患而豫防之。\n方其既濟。似未有患。患必隨至。故君子深思而豫防。即彖所謂利貞者也。說統云。體火上之水以制火而防其溢。體水下之火以濟水而防其烈。",
+   "text": "The Image says: Water above fire: After Completion. The superior man accordingly ponders trouble and guards against it in advance.\n\nJust when completion is attained, there seems as yet to be no trouble; but trouble is sure to follow. Hence the superior man ponders deeply and guards in advance - which is just what the judgment calls 'advantageous to be firm and correct.' The Shuotong says: Embody the water that is above the fire, so as to control the fire and guard against overflow; embody the fire that is below the water, so as to complete the water and guard against its fierceness."
+  },
+  {
+   "role": "line",
+   "line": 1,
+   "original": "初九。曳其輪。濡其尾。無咎。象曰。曳其輪。義無咎也。\n六爻皆思患豫防之旨也。既濟則初已濟矣。輪猶曳而若欲行。尾猶濡而若欲渡。無事不忘有事。防之于初。則不至于終亂。故義無咎。",
+   "text": "Nine in the first place: He drags his wheels; he wets his tail. No blame. The Image says: 'He drags his wheels' - in principle there is no blame.\n\nAll six lines carry the purport of pondering trouble and guarding in advance. In After Completion, the first line has already crossed over; yet its wheels are still dragged as though it were about to set out, and its tail is still wet as though it were about to ford. In a time of no affairs it does not forget that there are affairs. Guarding against it at the beginning, one does not come to disorder at the end; hence 'in principle there is no blame.'"
+  },
+  {
+   "role": "line",
+   "line": 2,
+   "original": "六二。婦喪其茀。勿逐。七日得。象曰。七日得。以中道也。\n九五陽剛中正而居君位。二以陰柔中正應之。必有小人欲為離間而竊其茀者。二得中道。故安然不尋逐之。惟勿逐乃七日自得。逐則失中道而弗得矣。勿逐二字。即思患豫防之妙。",
+   "text": "Six in the second place: The wife loses the screen of her carriage. Do not pursue it; on the seventh day she will get it. The Image says: 'On the seventh day she will get it' - because of the way of the mean.\n\nThe nine in the fifth, yang, firm, central and correct, dwells in the ruler's position, and the second, yin, yielding, central and correct, corresponds to it. There will surely be petty men who wish to sow estrangement between them and who steal her carriage screen. The second has attained the way of the mean, and so calmly does not go searching and pursuing after it. Only by not pursuing does she get it back of itself on the seventh day; if she pursued it she would lose the way of the mean and would not get it. The two words 'do not pursue' are precisely the subtlety of pondering trouble and guarding in advance."
+  },
+  {
+   "role": "line",
+   "line": 3,
+   "original": "九三。高宗伐鬼方。三年克之。小人勿用。象曰。三年克之。憊也。\n以重剛居明極。高宗伐鬼方之象也。然且三年克之。困憊甚矣。況剛明未必如高宗者乎。況可用小人以窮兵黷武殃民賊國乎。奈何不思患而豫防之也。",
+   "text": "Nine in the third place: Gaozong attacked the Devil's Country; in three years he subdued it. Petty men are not to be employed. The Image says: 'In three years he subdued it' - he was worn out.\n\nDoubly firm and dwelling at the extreme of brightness: this is the image of Gaozong attacking the Devil's Country. Even so, it took three years to subdue it, and the exhaustion was extreme. How much more for one whose firmness and brightness are not necessarily equal to Gaozong's? And how could one employ petty men, exhausting the troops and abusing arms, bringing calamity on the people and ruin on the state? How can one fail to ponder trouble and guard against it in advance?"
+  },
+  {
+   "role": "line",
+   "line": 4,
+   "original": "六四。繻有衣袽。終日戒。象曰。終日戒。有所疑也。\n美帛曰繻。敝絮曰袽。繻必轉而為袽。可無戒乎。潘雪松云。四居三之後。離明盡而坎月方升時也。在三已稱日昃之離。在四何可忘終日之戒。蕅益曰。疑即是思患豫防之思。",
+   "text": "Six in the fourth place: Fine silk turns to rags for stopping leaks; be on guard all day long. The Image says: 'Be on guard all day long' - there is something he is apprehensive about.\n\nFine silk is called ru; worn-out floss is called ru (rags). Fine silk must in time turn into rags - can one be without guard? Pan Xuesong says: The fourth dwells after the third; it is the time when the brightness of Li is exhausted and the moon of Kan is just rising. At the third it was already called 'the brightness of the setting sun'; at the fourth, how could one forget to be on guard all day long? Ouyi says: 'Apprehension' is precisely the pondering in 'ponder trouble and guard in advance.'"
+  },
+  {
+   "role": "line",
+   "line": 5,
+   "original": "九五。東鄰殺牛。不如西鄰之禴祭。實受其福。象曰。東鄰殺牛。不如西鄰之時也。實受其福。吉大來也。\n離東坎西。下卦盡離明之用以致濟。猶如殺牛。九五以坎中剛正之實德而享受之。曾不費力。猶如禴祭。蓋雖有其德。苟無其時。不能致此。雖有其時。苟無實德。亦不能致此也。而思患豫防之旨。則在以誠不以物中見之。",
+   "text": "Nine in the fifth place: The neighbor in the east slaughters an ox; this does not equal the small spring sacrifice of the neighbor in the west, who in reality receives the blessing. The Image says: 'The neighbor in the east slaughters an ox' - this does not equal the timeliness of the neighbor in the west. 'In reality receives the blessing' - good fortune comes in abundance.\n\nLi is the east and Kan is the west. The lower trigram exhausts the function of Li's brightness in order to bring about completion - like slaughtering an ox. The nine in the fifth, with the solid virtue of firmness and correctness at the center of Kan, enjoys and receives it without ever expending effort - like the small spring sacrifice. For though one has the virtue, if one lacks the time one cannot bring this about; and though one has the time, if one lacks solid virtue one likewise cannot bring it about. And the purport of pondering trouble and guarding in advance is to be seen in this: that it is done by sincerity and not by material offerings."
+  },
+  {
+   "role": "line",
+   "line": 6,
+   "original": "上六。濡其首。厲。象曰。濡其首厲。何可久也。\n以陰柔居險之極。在濟之終。所謂終止則亂。不能思患豫防者也。如渡水而濡其首。不亦危乎。",
+   "text": "Six at the top: He gets his head in the water. Danger. The Image says: 'He gets his head in the water; danger' - how could this last long?\n\nYin and yielding, dwelling at the extreme of danger, at the end of completion: this is what is meant by 'if at the end one halts, there is disorder' - one who cannot ponder trouble and guard in advance. It is like fording water and getting one's head wet. Is this not perilous?"
+  }
+ ]
+}
