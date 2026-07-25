@@ -105,6 +105,13 @@ export function passagesByLens(kw: number, lens: Lens): Passage[] {
   return contentFor(kw).passages.filter((p) => SOURCES[p.sourceId]?.lens === lens)
 }
 
+/**
+ * Reading order for the lenses: the bare text first, then the tradition that
+ * canonised it, then the two that read it against the grain, then the user's
+ * own notes. Anything unlisted falls to the end.
+ */
+const LENS_ORDER: Lens[] = ['oracle', 'confucian', 'structural', 'taoist', 'buddhist', 'transformation', 'personal']
+
 /** Which lenses actually have something to say about this hexagram */
 export function availableLenses(kw: number): Lens[] {
   const seen = new Set<Lens>()
@@ -112,7 +119,23 @@ export function availableLenses(kw: number): Lens[] {
     const lens = SOURCES[p.sourceId]?.lens
     if (lens) seen.add(lens)
   }
-  return [...seen]
+  return [...seen].sort((a, b) => LENS_ORDER.indexOf(a) - LENS_ORDER.indexOf(b))
+}
+
+/** The source that speaks for a lens, if one is registered. */
+export function sourceForLens(lens: Lens): Source | null {
+  return Object.values(SOURCES).find((s) => s.lens === lens) ?? null
+}
+
+/**
+ * How complete a lens is for a hexagram. Used to tell the reader plainly when
+ * a tradition has little or nothing to say here, rather than showing less and
+ * letting them assume that is all there is.
+ */
+export function lensCoverage(kw: number, lens: Lens): { passages: number; lines: number } {
+  const src = sourceForLens(lens)
+  if (!src) return { passages: 0, lines: 0 }
+  return coverageFor(kw, src.id)
 }
 
 /** Coverage report, used by the study UI to be honest about thin material */

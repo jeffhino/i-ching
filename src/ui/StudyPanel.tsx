@@ -4,7 +4,7 @@ import { relationsOf } from '../data/relations'
 import { structureOf, moonPhaseOf, LUMINARIES } from '../data/structure'
 import { useApp } from '../store'
 import { HexFigure } from './HexFigure'
-import { passagesByLens, availableLenses, coverageFor, SOURCES } from '../content/sources'
+import { passagesByLens, availableLenses, lensCoverage, sourceForLens, SOURCES } from '../content/sources'
 import { LENS_LABELS, type Lens } from '../content/types'
 
 const TABS = [
@@ -254,21 +254,23 @@ export function StudyPanel() {
             {lenses
               .filter((l) => l !== 'confucian')
               .map((l) => {
-                const cov = coverageFor(h.kw, 'chanjie-ouyi')
+                const cov = lensCoverage(h.kw, l)
+                const src = sourceForLens(l)
                 return (
-                  <div key={l}>
+                  <div className="lens" key={l}>
                     <div className="lenshead">
                       <span className="lenscn">{LENS_LABELS[l].hanzi}</span>
                       <span className="lensname">{LENS_LABELS[l].label}</span>
                       <span className="lensblurb">{LENS_LABELS[l].blurb}</span>
                     </div>
-                    {l === 'buddhist' && cov.lines < 6 && (
+                    {cov.lines > 0 && cov.lines < 6 && (
                       <p className="thin">
-                        Line-by-line commentary is {cov.lines === 0 ? 'not separated' : `only separated for ${cov.lines} of 6 lines`} in
-                        this hexagram — the rest reads as continuous commentary.
+                        {src?.label ?? 'This source'} separates line-by-line commentary for only{' '}
+                        {cov.lines} of 6 lines here — the rest reads as continuous commentary.
                       </p>
                     )}
                     <PassageList kw={h.kw} lens={l} />
+                    {src && <p className="attrib">{src.about}</p>}
                   </div>
                 )
               })}
