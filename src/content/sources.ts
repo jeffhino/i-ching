@@ -1,6 +1,8 @@
 import type { HexagramContent, Lens, Passage, Source } from './types'
 import leggeRaw from './legge-authoritative.json'
 import chanjieRaw from './chanjie.json'
+import chanzhenRaw from './chanzhen.json'
+import zhouyiRaw from './zhouyi-chinese.json'
 
 /**
  * The source registry. Adding a tradition to the app means adding an entry
@@ -19,6 +21,34 @@ export const SOURCES: Record<string, Source> = {
       method: 'transcription',
       originalWork: '周易 Zhouyi, with the Ten Wings',
       retrievedFrom: 'github.com/88-degrees/Book-of-Changes (Unlicense)',
+    },
+  },
+  'zhouyi-chinese': {
+    id: 'zhouyi-chinese',
+    label: '周易',
+    lens: 'oracle',
+    about:
+      'The received Chinese text itself — the judgment 卦辭 and the six line statements 爻辭 for each hexagram, plus 用九 and 用六. Western Zhou in origin; what the diviner wrote down, before anyone explained it.',
+    provenance: {
+      sourceId: 'zhouyi-chinese',
+      license: 'public-domain',
+      method: 'transcription',
+      originalWork: '周易',
+      retrievedFrom: 'zh.wikisource.org',
+    },
+  },
+  'chanzhen-liu': {
+    id: 'chanzhen-liu',
+    label: 'Liu Yiming',
+    lens: 'taoist',
+    about:
+      'Liu Yiming’s 周易闡真 (1798). An eleventh-generation Longmen Daoist who denies the book is a divination manual at all — 「易非卜筮之書」 — and reads every hexagram as a phase in refining the precelestial yang back out of the postcelestial. Public domain; the English glosses are ours.',
+    provenance: {
+      sourceId: 'chanzhen-liu',
+      license: 'public-domain',
+      method: 'transcription',
+      originalWork: '周易闡真',
+      retrievedFrom: 'zh.wikisource.org',
     },
   },
   'chanjie-ouyi': {
@@ -59,6 +89,8 @@ function index(raw: RawEntry[]): Map<number, Passage[]> {
 const CORPORA: Record<string, Map<number, Passage[]>> = {
   'legge-1899': index(leggeRaw as RawEntry[]),
   'chanjie-ouyi': index(chanjieRaw as RawEntry[]),
+  'chanzhen-liu': index(chanzhenRaw as RawEntry[]),
+  'zhouyi-chinese': index(zhouyiRaw as RawEntry[]),
 }
 
 export function contentFor(kw: number): HexagramContent {

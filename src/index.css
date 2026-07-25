@@ -352,17 +352,26 @@ button {
 }
 
 .sealstamp {
-  width: 54px;
+  min-width: 54px;
   height: 54px;
-  margin: 22px auto 8px;
+  padding: 0 7px;
+  margin: 22px auto 10px;
   border: 2.5px solid var(--mark);
   border-radius: 6px;
-  display: grid;
+  display: inline-grid;
   place-items: center;
   transform: rotate(-2.5deg);
   font-family: var(--hanzi);
-  font-size: 28px;
+  /* two-character names must not overflow the seal */
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.04em;
   color: var(--mark);
+  white-space: nowrap;
+}
+
+.study-head .sealstamp {
+  display: inline-grid;
 }
 
 .study-name {
@@ -533,6 +542,103 @@ button {
   color: var(--dim);
   line-height: 1.6;
   font-style: italic;
+}
+
+.structure section {
+  margin-bottom: 26px;
+}
+
+.structure h4 {
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 400;
+  margin: 0 0 8px;
+}
+
+.structure .hint {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.6;
+  margin: 0 0 12px;
+  font-style: italic;
+}
+
+.structure .hint em {
+  font-style: normal;
+  color: var(--text);
+}
+
+.structure .linerow {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid color-mix(in srgb, var(--yang) 9%, transparent);
+  font-size: 12.5px;
+}
+
+.structure .linerow.ruler {
+  border-left: 2px solid var(--mark);
+  padding-left: 8px;
+  margin-left: -10px;
+}
+
+.structure .lnum {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.structure .lname {
+  display: block;
+}
+
+.structure .ltags {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.structure .tag {
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid color-mix(in srgb, var(--yang) 20%, transparent);
+  border-radius: 20px;
+  padding: 2px 8px;
+  color: var(--dim);
+}
+
+.structure .tag.strong {
+  color: var(--mark);
+  border-color: color-mix(in srgb, var(--mark) 55%, transparent);
+}
+
+.structure .tag.warn {
+  color: var(--yin);
+}
+
+.structure .tag.faint {
+  opacity: 0.5;
+}
+
+.structure .tally {
+  font-size: 12px;
+  color: var(--dim);
+  margin: 12px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.structure .remark {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 8px;
+  padding-left: 11px;
+  border-left: 2px solid color-mix(in srgb, var(--mark) 40%, transparent);
 }
 
 .placeholder {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { HEXAGRAMS, trigramsOf } from '../data/hexagrams'
 import { relationsOf } from '../data/relations'
+import { structureOf, moonPhaseOf, LUMINARIES } from '../data/structure'
 import { useApp } from '../store'
 import { HexFigure } from './HexFigure'
 import { passagesByLens, availableLenses, coverageFor, SOURCES } from '../content/sources'
@@ -58,6 +59,149 @@ function PassageList({ kw, lens }: { kw: number; lens: Lens }) {
   )
 }
 
+function StructureTab({ value, jump }: { value: number; jump: (v: number) => void }) {
+  const st = structureOf(value)
+  const rel = relationsOf(value)
+  const { lower, upper } = trigramsOf(st.hexagram)
+  const lowerMoon = moonPhaseOf(lower.value)
+  const upperMoon = moonPhaseOf(upper.value)
+
+  return (
+    <div className="structure">
+      <section>
+        <h4>The lines</h4>
+        <p className="hint">
+          Read bottom to top. A line is <em>correct</em> when a solid line stands in an odd place
+          or a broken line in an even one; <em>central</em> in the second or fifth; and it{' '}
+          <em>answers</em> when its partner across the figure is of the opposite kind.
+        </p>
+        {[...st.lines].reverse().map((l) => (
+          <div className={`linerow ${l.ruler ? 'ruler' : ''}`} key={l.position}>
+            <span className="lnum">{l.position}</span>
+            <span className="lname">{l.name}</span>
+            <span className="ltags">
+              {l.centralAndCorrect && <em className="tag strong">central &amp; correct</em>}
+              {l.central && !l.centralAndCorrect && <em className="tag">central</em>}
+              {l.correct && !l.centralAndCorrect && <em className="tag">correct</em>}
+              {!l.correct && !l.central && <em className="tag faint">out of place</em>}
+              {l.hasCorrespondence && <em className="tag">answers {l.correspondent}</em>}
+              {l.rides && <em className="tag warn">rides 乘</em>}
+              {l.supports && <em className="tag">supports 承</em>}
+              {l.ruler && <em className="tag strong">ruling line 卦主</em>}
+            </span>
+          </div>
+        ))}
+        <p className="tally">
+          {st.correctCount} of 6 lines correctly placed · {st.correspondenceCount} of 3 pairs answering
+        </p>
+      </section>
+
+      {st.notes.length > 0 && (
+        <section>
+          <h4>Remarks</h4>
+          {st.notes.map((n, i) => (
+            <p className="remark" key={i}>{n}</p>
+          ))}
+        </section>
+      )}
+
+      <section>
+        <h4>Composition</h4>
+        <div className="facts">
+          <div className="fact">
+            <span className="k">Below</span>
+            <span className="v">
+              {lower.english}, {lower.pinyin} <span className="tri">{lower.symbol}</span>
+            </span>
+          </div>
+          <div className="fact">
+            <span className="k">Above</span>
+            <span className="v">
+              {upper.english}, {upper.pinyin} <span className="tri">{upper.symbol}</span>
+            </span>
+          </div>
+          <div className="fact">
+            <span className="k">Inverse 綜</span>
+            <button className="v link" onClick={() => jump(rel.inverse.value)}>
+              {rel.inverse.kw} · {rel.inverse.english}
+            </button>
+          </div>
+          <div className="fact">
+            <span className="k">Complement 錯</span>
+            <button className="v link" onClick={() => jump(rel.complement.value)}>
+              {rel.complement.kw} · {rel.complement.english}
+            </button>
+          </div>
+          <div className="fact">
+            <span className="k">Nuclear 互</span>
+            <button className="v link" onClick={() => jump(rel.nuclear.value)}>
+              {rel.nuclear.kw} · {rel.nuclear.english}
+            </button>
+          </div>
+          <div className="fact">
+            <span className="k">King Wen pair</span>
+            <button className="v link" onClick={() => jump(st.pair.value)}>
+              {st.pair.kw} · {st.pair.english}
+            </button>
+          </div>
+          <div className="fact">
+            <span className="k">House 八宮</span>
+            <span className="v">
+              {st.house.houseName} · {st.house.label} {st.house.labelCn}
+            </span>
+          </div>
+          {st.sovereign && (
+            <div className="fact">
+              <span className="k">Sovereign 消息</span>
+              <span className="v">
+                month {st.sovereign.month} {st.sovereign.branch} · {st.sovereign.phase}
+              </span>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {(lowerMoon || upperMoon || LUMINARIES[lower.value] || LUMINARIES[upper.value]) && (
+        <section>
+          <h4>Moon 納甲</h4>
+          <p className="hint">
+            The trigram figures draw the moon: a returning sliver of light is one solid line, half
+            is two, full is three, and yin eats it back to dark.
+          </p>
+          {[
+            { t: lower, m: lowerMoon, where: 'below' },
+            { t: upper, m: upperMoon, where: 'above' },
+          ].map(({ t, m, where }) => (
+            <div className="fact" key={where}>
+              <span className="k">
+                {t.symbol} {where}
+              </span>
+              <span className="v">
+                {m
+                  ? `day ${m.day} · ${m.label} · ${m.stem} ${m.direction}`
+                  : LUMINARIES[t.value]
+                    ? `${LUMINARIES[t.value].body} itself · ${LUMINARIES[t.value].stem}`
+                    : '—'}
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section>
+        <h4>Where a single change leads</h4>
+        <div className="neighbors">
+          {rel.neighbors.map((n, i) => (
+            <button className="v link" key={n.value} onClick={() => jump(n.value)}>
+              line {i + 1} → {n.kw} · {n.english}
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
 export function StudyPanel() {
   const selected = useApp((s) => s.selected)
   const studyOpen = useApp((s) => s.studyOpen)
@@ -68,8 +212,6 @@ export function StudyPanel() {
   if (!studyOpen || selected === null) return null
 
   const h = HEXAGRAMS[selected]
-  const { lower, upper } = trigramsOf(h)
-  const rel = relationsOf(selected)
   const lenses = availableLenses(h.kw)
 
   const jump = (value: number) => select(value)
@@ -100,50 +242,7 @@ export function StudyPanel() {
         ))}
       </div>
       <div className="study-body">
-        {tab === 'structure' && (
-          <div className="facts">
-            <div className="fact">
-              <span className="k">Below</span>
-              <span className="v">
-                {lower.english}, {lower.pinyin} <span className="tri">{lower.symbol}</span>
-              </span>
-            </div>
-            <div className="fact">
-              <span className="k">Above</span>
-              <span className="v">
-                {upper.english}, {upper.pinyin} <span className="tri">{upper.symbol}</span>
-              </span>
-            </div>
-            <div className="fact">
-              <span className="k">Inverse 綜</span>
-              <button className="v link" onClick={() => jump(rel.inverse.value)}>
-                {rel.inverse.kw} · {rel.inverse.english}
-              </button>
-            </div>
-            <div className="fact">
-              <span className="k">Complement 錯</span>
-              <button className="v link" onClick={() => jump(rel.complement.value)}>
-                {rel.complement.kw} · {rel.complement.english}
-              </button>
-            </div>
-            <div className="fact">
-              <span className="k">Nuclear 互</span>
-              <button className="v link" onClick={() => jump(rel.nuclear.value)}>
-                {rel.nuclear.kw} · {rel.nuclear.english}
-              </button>
-            </div>
-            <div className="fact col">
-              <span className="k">Change-neighbors</span>
-              <div className="neighbors">
-                {rel.neighbors.map((n, i) => (
-                  <button className="v link" key={n.value} onClick={() => jump(n.value)}>
-                    line {i + 1} → {n.kw} · {n.english}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        {tab === 'structure' && <StructureTab value={selected} jump={jump} />}
         {tab === 'text' && (
           <>
             <PassageList kw={h.kw} lens="confucian" />
