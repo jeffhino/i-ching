@@ -147,7 +147,7 @@ export function StudyPanel() {
         {tab === 'text' && (
           <>
             <PassageList kw={h.kw} lens="confucian" />
-            <p className="attrib">{SOURCES['legge-1882'].about}</p>
+            <p className="attrib">{SOURCES['legge-1899'].about}</p>
           </>
         )}
         {tab === 'lenses' && (

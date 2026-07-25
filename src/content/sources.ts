@@ -1,5 +1,5 @@
 import type { HexagramContent, Lens, Passage, Source } from './types'
-import leggeRaw from './legge.json'
+import leggeRaw from './legge-authoritative.json'
 import chanjieRaw from './chanjie.json'
 
 /**
@@ -7,17 +7,18 @@ import chanjieRaw from './chanjie.json'
  * here plus its corpus — nothing else in the app needs to know about it.
  */
 export const SOURCES: Record<string, Source> = {
-  'legge-1882': {
-    id: 'legge-1882',
+  'legge-1899': {
+    id: 'legge-1899',
     label: 'Legge',
     lens: 'confucian',
     about:
-      'James Legge’s 1882 translation, the first full scholarly English Yijing. Literal to a fault and shaped by his mission-field Confucianism, but public domain and precise about what the Chinese actually says.',
+      'James Legge’s translation (Sacred Books of the East XVI, 2nd ed. 1899) — the first full scholarly English Yijing. Literal to a fault, thick with the bracketed interpolations he used to mark what he supplied, and shaped by his mission-field Confucianism; but public domain, and precise about what the Chinese actually says.',
     provenance: {
-      sourceId: 'legge-1882',
+      sourceId: 'legge-1899',
       license: 'public-domain',
       method: 'transcription',
       originalWork: '周易 Zhouyi, with the Ten Wings',
+      retrievedFrom: 'github.com/88-degrees/Book-of-Changes (Unlicense)',
     },
   },
   'chanjie-ouyi': {
@@ -56,7 +57,7 @@ function index(raw: RawEntry[]): Map<number, Passage[]> {
 }
 
 const CORPORA: Record<string, Map<number, Passage[]>> = {
-  'legge-1882': index(leggeRaw as RawEntry[]),
+  'legge-1899': index(leggeRaw as RawEntry[]),
   'chanjie-ouyi': index(chanjieRaw as RawEntry[]),
 }
 
