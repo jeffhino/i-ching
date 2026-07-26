@@ -9,7 +9,7 @@ import { HEXAGRAMS } from '../data/hexagrams'
 import { yangCount, inverse, complement, nuclear } from '../data/relations'
 import { useApp, useTokens } from '../store'
 import { buildGlyphTextures, buildHaloTexture } from './glyphs'
-import { focusLayout, FOCUS_POS, exileFor } from './focusLayout'
+import { focusLayout, exileFor, lineOffsetInGlyph } from './focusLayout'
 import { phys, body } from './physics'
 
 const REDUCED =
@@ -289,7 +289,13 @@ function SwayThread({ a, b, seed, color, lineWidth, opacity = 1, dashed, dashSiz
   )
 }
 
-function FocusThreads() {
+/**
+ * The relations view carries no connecting lines — position and treatment say
+ * what a line would have said, without the crossings. What it does draw is the
+ * band captions, and for each change-neighbour a cinnabar mark on the one line
+ * that differs, so the flip is visible rather than inferred.
+ */
+function FocusMarks() {
   const tokens = useTokens()
   const layout = useFocus()
   const selected = useApp((s) => s.selected)
@@ -299,51 +305,54 @@ function FocusThreads() {
   const activeMask = pendingMask ^ (cardLine !== null ? 1 << cardLine : 0)
   const changing = activeMask !== 0 ? selected ^ activeMask : null
 
-  const COLOR: Record<string, string> = {
-    change: tokens.yang,
-    inverse: tokens.yin,
-    complement: tokens.yin,
-    nuclear: tokens.mark,
-  }
-
   return (
     <group>
-      {layout.groups.map((g) =>
-        g.members.map((m, i) => {
-          const hot = changing === m
-          return (
-            <SwayThread
-              key={`${g.key}-${m}`}
-              a={selected}
-              b={m}
-              seed={i + g.key.length}
-              color={hot ? tokens.mark : COLOR[g.key]}
-              lineWidth={hot ? 2.4 : 1.1}
-              opacity={hot ? 0.95 : 0.34}
-              dashed={g.key === 'inverse' || g.key === 'complement'}
-              dashSize={g.key === 'complement' ? 0.07 : 0.3}
-              gapSize={0.19}
-              trimStart={1.75}
-              trimEnd={0.62}
-            />
-          )
-        }),
-      )}
-      {layout.groups.map((g) => (
-        <Html
-          key={`cap-${g.key}`}
-          position={[g.captionAt.x, g.captionAt.y, g.captionAt.z]}
-          center
-          zIndexRange={[8, 0]}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div className="band-caption">
-            <span className="bc-cn">{g.hanzi}</span>
-            <span className="bc-label">{g.label}</span>
-          </div>
-        </Html>
-      ))}
+      {layout.seats
+        .filter((s) => s.line)
+        .map((seat) => (
+          <ChangedLineMark
+            key={`m${seat.value}`}
+            seat={seat}
+            color={tokens.mark}
+            bright={changing === seat.value}
+            scale={layout.glyphScale}
+          />
+        ))}
+
     </group>
+  )
+}
+
+/** A cinnabar bar laid over the line that differs from the focus hexagram. */
+function ChangedLineMark({
+  seat,
+  color,
+  bright,
+  scale,
+}: {
+  seat: { value: number; line?: number; pos: THREE.Vector3 }
+  color: string
+  bright: boolean
+  scale: number
+}) {
+  const mesh = useRef<THREE.Mesh>(null!)
+  const mat = useRef<THREE.MeshBasicMaterial>(null!)
+  const camera = useThree((st) => st.camera)
+
+  useFrame((_, dt) => {
+    const y = seat.pos.y + lineOffsetInGlyph(seat.line ?? 1) * scale
+    mesh.current.position.set(seat.pos.x, y, seat.pos.z + 0.02)
+    mesh.current.scale.setScalar(scale)
+    mesh.current.quaternion.copy(camera.quaternion)
+    easing.dampC(mat.current.color, colorScratch.set(color), 0.3, dt)
+    easing.damp(mat.current, 'opacity', bright ? 0.95 : 0.6, 0.3, dt)
+  })
+
+  return (
+    <mesh ref={mesh}>
+      <planeGeometry args={[0.92, 0.1]} />
+      <meshBasicMaterial ref={mat} transparent toneMapped={false} depthWrite={false} />
+    </mesh>
   )
 }
 
@@ -465,6 +474,7 @@ function GlyphNode({
   const groupRef = useRef<THREE.Group>(null!)
   const layout = useFocus()
   const exile = useMemo(() => new THREE.Vector3(), [])
+  const seat = layout?.seats.find((s) => s.value === value) ?? null
   const dragging = useRef(false)
   const dragPlane = useMemo(() => new THREE.Plane(), [])
   const dragPoint = useMemo(() => new THREE.Vector3(), [])
@@ -495,7 +505,15 @@ function GlyphNode({
     else if (hovered) target.set(tokens.text)
     // in the relations view these are the subject, not distant scenery, so
     // they read at full strength rather than graded by height on the mountain
-    else if (layout && layout.positions.has(value)) target.set(tokens.yang)
+    else if (layout && layout.positions.has(value)) {
+      // the kind of relation is carried by the hexagram's own colour, not by a
+      // line drawn to it: change keeps the figure's own ink, the structural
+      // relations take the yin and mark tones they wear on the mountain
+      if (seat?.key === 'nuclear') target.set(tokens.yang).lerp(colorScratch.set(tokens.mark), 0.45)
+      else if (seat?.key === 'inverse' || seat?.key === 'complement')
+        target.set(tokens.yang).lerp(colorScratch.set(tokens.yin), 0.55)
+      else target.set(tokens.yang)
+    }
     else target.set(tokens.field).lerp(colorScratch.set(tokens.yang), 0.38 + (tier / 6) * 0.62)
     easing.dampC(glyphMat.current.color, target, 0.3, dt)
     easing.dampC(haloMat.current.color, target, 0.3, dt)
@@ -512,7 +530,7 @@ function GlyphNode({
 
     const breath = REDUCED ? 0 : Math.sin(state.clock.elapsedTime * 0.5 + phase) * 0.07
     // uniform size in the relations view; graded by tier on the mountain
-    const base = layout ? 1.15 : tier === 0 || tier === 6 ? 0.95 : 0.72
+    const base = layout ? layout.glyphScale : tier === 0 || tier === 6 ? 0.95 : 0.72
     const emphasis = isChangeTarget ? 1.5 : hovered ? 1.3 : isNeighbor ? 1.12 : 1
 
     // glyph: fades and swells in as it resolves
@@ -521,12 +539,19 @@ function GlyphNode({
     easing.damp3(glyphRef.current.scale, base * emphasis * (0.82 + relevance * 0.18) * (1 + breath * 0.1), 0.18, dt)
 
     // halo: the resting form; dims as the glyph takes over, breathes when idle
-    const haloBase = (layout ? 0.62 : tier === 0 || tier === 6 ? 0.52 : 0.4) * emphasis * (1 - relevance * 0.3)
+    const haloBase =
+      (layout ? (seat && seat.key !== 'change' ? 0.78 : 0.62) : tier === 0 || tier === 6 ? 0.52 : 0.4) *
+      emphasis *
+      (1 - relevance * 0.3)
     easing.damp3(haloRef.current.scale, haloBase * (1 + breath * 0.5), 0.2, dt)
     easing.damp(
       haloMat.current,
       'opacity',
-      hidden || !present ? 0 : layout ? 0.3 + breath : (0.72 + (tier / 6) * 0.26 + breath) * (1 - relevance * 0.55),
+      hidden || !present
+        ? 0
+        : layout
+          ? (seat && seat.key !== 'change' ? 0.5 : 0.26) + breath
+          : (0.72 + (tier / 6) * 0.26 + breath) * (1 - relevance * 0.55),
       0.22,
       dt,
     )
@@ -588,11 +613,16 @@ function GlyphNode({
       {/* in the relations view every hexagram on show is named, since the
           whole point is knowing what it is related to */}
       {layout && layout.positions.has(value) && !hidden && (
-        <Html position={[0, -0.72, 0]} center zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+        <Html
+          position={[0, -(layout.glyphScale * 0.5 + 0.16), 0]}
+          center
+          zIndexRange={[9, 0]}
+          style={{ pointerEvents: 'none' }}
+        >
           <div className={`seat-label ${hovered ? 'on' : ''}`}>
-            <span className="sl-cn">{HEXAGRAMS[value].hanzi}</span>
+            <span className={`sl-rel ${seat?.key ?? ''}`}>{seat?.caption}</span>
             <span className="sl-name">
-              {HEXAGRAMS[value].kw} · {HEXAGRAMS[value].english}
+              <em>{HEXAGRAMS[value].hanzi}</em> {HEXAGRAMS[value].kw} · {HEXAGRAMS[value].english}
             </span>
           </div>
         </Html>
@@ -616,7 +646,12 @@ function GlyphNode({
 const LINE_W = 1.5
 const LINE_H = 0.17
 const LINE_D = 0.05
-const LINE_GAP = 0.36
+/**
+ * A hexagram is drawn slightly wider than it is tall — in the glyph atlas the
+ * lines span 92px across and 81px top to bottom. At the old 0.36 the card came
+ * out taller than wide and read as a stack of bars rather than a figure.
+ */
+const LINE_GAP = 1.5 / 1.14 / 5
 const HALF_W = (LINE_W - 0.34) / 2
 
 function HexCard() {
@@ -631,6 +666,7 @@ function HexCard() {
   const togglePendingLine = useApp((s) => s.togglePendingLine)
   const spawnRef = useRef(0)
   const layout = useFocus()
+  const cardScale = useMemo(() => new THREE.Vector3(), [])
 
   useEffect(() => {
     spawnRef.current = performance.now() / 1000
@@ -639,13 +675,15 @@ function HexCard() {
   useFrame((state, dt) => {
     if (!group.current) return
     // in the relations view the card is held on the left rather than in place
-    easing.damp3(group.current.position, layout ? FOCUS_POS : POSITIONS[selected ?? 0], 0.5, dt)
+    easing.damp3(group.current.position, layout ? layout.cardAt : POSITIONS[selected ?? 0], 0.5, dt)
     group.current.quaternion.copy(camera.quaternion)
+    // in the relations view the chosen hexagram is the subject, so it outsizes
+    // everything arranged around it
+    // uniform: a stretched hexagram is not a hexagram
+    easing.damp3(group.current.scale, cardScale.setScalar(layout ? layout.cardScale : 1), 0.5, dt)
     if (!REDUCED) {
       const t = state.clock.elapsedTime
       group.current.rotateZ(Math.sin(t * 0.45) * 0.006)
-      const breath = 1 + Math.sin(t * 0.55) * 0.006
-      group.current.scale.setScalar(breath)
     }
   })
 
@@ -682,7 +720,12 @@ function HexCard() {
           />
         )
       })}
-      <Html position={[0, -1.55, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+      <Html
+        position={[0, layout ? -1.16 : -1.55, 0]}
+        center
+        zIndexRange={[10, 0]}
+        style={{ pointerEvents: 'none' }}
+      >
         <div className="node-label">
           <span className="nl-hanzi">{h.hanzi}</span>
           <span className="nl-name">
@@ -788,8 +831,9 @@ function LineBar({ index, yang, y, hovered, pending, color, spawnRef, onClick, o
 
 /* ------------------------------------------------------------------- camera */
 
-const FOCUS_EYE = new THREE.Vector3(0.4, 0, 15.5)
-const FOCUS_TARGET = new THREE.Vector3(0.4, 0, 0)
+/** the frame the relations layout is fitted to; see AVAIL_W/AVAIL_H there */
+const FOCUS_EYE = new THREE.Vector3(0, 0, 12.6)
+const FOCUS_TARGET = new THREE.Vector3(0, 0, 0)
 
 function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
   const layout = useFocus()
@@ -802,6 +846,11 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
   useEffect(() => {
     if (selected !== null) flying.current = true
   }, [selected])
+
+  const focusMode = useApp((s) => s.focus)
+  useEffect(() => {
+    flying.current = true
+  }, [focusMode])
 
   useEffect(() => {
     const ctrl = controls.current
@@ -818,11 +867,14 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
     if (!ctrl) return
 
     if (layout) {
-      // pull back far enough to hold the whole arrangement
-      desired.copy(FOCUS_EYE)
-      desired.z = Math.max(13, 8 + layout.height * 1.15)
-      easing.damp3(camera.position, desired, 0.6, dt)
-      easing.damp3(ctrl.target, FOCUS_TARGET, 0.6, dt)
+      // Settle into the framing once, then stop driving the camera. Forcing it
+      // every frame made the view feel dead — nothing the user did survived to
+      // the next frame.
+      if (flying.current) {
+        easing.damp3(camera.position, FOCUS_EYE, 0.5, dt)
+        easing.damp3(ctrl.target, FOCUS_TARGET, 0.5, dt)
+        if (camera.position.distanceTo(FOCUS_EYE) < 0.06) flying.current = false
+      }
       ctrl.update()
       return
     }
@@ -894,7 +946,7 @@ export function Mountain() {
         <TierRings />
         <Lattice />
         <Threads />
-        <FocusThreads />
+        <FocusMarks />
         <Nodes textures={textures} halo={halo} />
         <HexCard />
       </BodySway>
@@ -906,8 +958,11 @@ export function Mountain() {
         rotateSpeed={0.55}
         zoomSpeed={0.65}
         enablePan={false}
-        enableRotate={!focusMode}
         autoRotate={!REDUCED && selected === null && !focusMode}
+        minPolarAngle={focusMode ? Math.PI / 2 - 0.5 : 0}
+        maxPolarAngle={focusMode ? Math.PI / 2 + 0.5 : Math.PI}
+        minAzimuthAngle={focusMode ? -0.55 : -Infinity}
+        maxAzimuthAngle={focusMode ? 0.55 : Infinity}
         autoRotateSpeed={0.25}
         minDistance={3.2}
         maxDistance={30}

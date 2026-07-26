@@ -270,16 +270,34 @@ button {
   opacity: 1;
 }
 
-.seat-label .sl-cn {
-  font-family: var(--hanzi);
-  font-size: 14px;
+.seat-label .sl-rel {
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.seat-label .sl-rel.inverse,
+.seat-label .sl-rel.complement {
+  color: var(--yin);
+}
+
+.seat-label .sl-rel.nuclear {
   color: var(--mark);
 }
 
 .seat-label .sl-name {
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   color: var(--text);
+}
+
+.seat-label .sl-name em {
+  font-family: var(--hanzi);
+  font-style: normal;
+  font-size: 13px;
+  color: var(--mark);
+  margin-right: 3px;
 }
 
 .band-caption {
