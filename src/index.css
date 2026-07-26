@@ -254,6 +254,28 @@ button {
   color: var(--text);
 }
 
+.register {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  white-space: nowrap;
+  user-select: none;
+  transform: translateY(-50%);
+}
+
+.register .rg-cn {
+  font-family: var(--hanzi);
+  font-size: 15px;
+  color: var(--mark);
+}
+
+.register .rg-label {
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
 .seat-label {
   display: flex;
   flex-direction: column;

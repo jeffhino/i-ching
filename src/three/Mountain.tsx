@@ -307,6 +307,19 @@ function FocusMarks() {
 
   return (
     <group>
+      {layout.registers.map((r) => (
+        <Html
+          key={`reg-${r.key}`}
+          position={[r.at.x, r.at.y, r.at.z]}
+          zIndexRange={[8, 0]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <div className="register">
+            <span className="rg-cn">{r.hanzi}</span>
+            <span className="rg-label">{r.label}</span>
+          </div>
+        </Html>
+      ))}
       {layout.seats
         .filter((s) => s.line)
         .map((seat) => (
@@ -316,6 +329,7 @@ function FocusMarks() {
             color={tokens.mark}
             bright={changing === seat.value}
             scale={layout.glyphScale}
+            hoveredScale={1}
           />
         ))}
 
@@ -334,6 +348,7 @@ function ChangedLineMark({
   color: string
   bright: boolean
   scale: number
+  hoveredScale?: number
 }) {
   const mesh = useRef<THREE.Mesh>(null!)
   const mat = useRef<THREE.MeshBasicMaterial>(null!)
@@ -528,15 +543,30 @@ function GlyphNode({
         ? 1
         : Math.max(proximity * 0.9, isNeighbor ? 0.9 : 0, hovered || isChangeTarget ? 1 : 0)
 
-    const breath = REDUCED ? 0 : Math.sin(state.clock.elapsedTime * 0.5 + phase) * 0.07
+    const breath = REDUCED || layout ? 0 : Math.sin(state.clock.elapsedTime * 0.5 + phase) * 0.07
     // uniform size in the relations view; graded by tier on the mountain
     const base = layout ? layout.glyphScale : tier === 0 || tier === 6 ? 0.95 : 0.72
-    const emphasis = isChangeTarget ? 1.5 : hovered ? 1.3 : isNeighbor ? 1.12 : 1
+    const emphasis = layout
+      ? hovered
+        ? 1.06
+        : 1
+      : isChangeTarget
+        ? 1.5
+        : hovered
+          ? 1.3
+          : isNeighbor
+            ? 1.12
+            : 1
 
     // glyph: fades and swells in as it resolves
     const present = layout ? (layout.positions.has(value) ? 1 : 0) : 1
     easing.damp(glyphMat.current, 'opacity', relevance * (layout ? 1 : 0.45 + (tier / 6) * 0.55), 0.22, dt)
-    easing.damp3(glyphRef.current.scale, base * emphasis * (0.82 + relevance * 0.18) * (1 + breath * 0.1), 0.18, dt)
+    easing.damp3(
+      glyphRef.current.scale,
+      layout ? base * emphasis : base * emphasis * (0.82 + relevance * 0.18) * (1 + breath * 0.1),
+      0.18,
+      dt,
+    )
 
     // halo: the resting form; dims as the glyph takes over, breathes when idle
     const haloBase =
@@ -721,7 +751,7 @@ function HexCard() {
         )
       })}
       <Html
-        position={[0, layout ? -1.16 : -1.55, 0]}
+        position={[0, layout ? -0.95 : -1.55, 0]}
         center
         zIndexRange={[10, 0]}
         style={{ pointerEvents: 'none' }}

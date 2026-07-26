@@ -37,8 +37,17 @@ export interface FocusSeat {
   pos: THREE.Vector3
 }
 
+export interface FocusRegister {
+  key: 'change' | 'structure'
+  label: string
+  hanzi: string
+  at: THREE.Vector3
+}
+
 export interface FocusLayout {
   seats: FocusSeat[]
+  /** the headings, one per band */
+  registers: FocusRegister[]
   positions: Map<number, THREE.Vector3>
   /** where the chosen hexagram sits */
   cardAt: THREE.Vector3
@@ -50,6 +59,7 @@ export interface FocusLayout {
 
 const EMPTY: FocusLayout = {
   seats: [],
+  registers: [],
   positions: new Map(),
   cardAt: new THREE.Vector3(),
   cardScale: 1,
@@ -60,18 +70,31 @@ const EMPTY: FocusLayout = {
  * The frame being filled, in world units at the focus camera distance: the
  * viewport minus the rail, the top bar and the bottom strip, with a margin.
  */
-const FRAME_W = 13.0
-const FRAME_H = 7.2
+/*
+ * At the focus camera (z 12.6, fov 42, 16:10) the visible plane is about
+ * 15.5 x 9.7. The rail takes ~1.8 of the width and the two bars ~1.2 of the
+ * height; the rest is margin.
+ */
+const FRAME_W = 13.5
+const FRAME_H = 7.9
 /** the rail sits on the left, so the content's centre shifts right of the origin */
 const RAIL_OFFSET = 0.9
 
 /** the focus hexagram takes this share of the width; the grid takes the rest */
-const CARD_SHARE = 0.28
+const CARD_SHARE = 0.26
 /** air between the focus hexagram and the grid */
-const GUTTER = 0.9
+const GUTTER = 0.75
 
-/** a cell is a glyph plus the room its caption needs beneath */
-const CELL_LABEL = 0.6
+/**
+ * A band's parts, in multiples of the cell width. These are what the band
+ * actually occupies — reserving a full cell height for a glyph that only fills
+ * three quarters of it opens a dead gap between registers.
+ */
+const GLYPH_H = 0.76
+const LABEL_H = 0.36
+const HEAD_H = 0.32
+const BAND_GAP = 0.46
+const BAND_H = HEAD_H + GLYPH_H + LABEL_H
 
 const LABELS: Record<RelationKey, { label: string; hanzi: string }> = {
   change: { label: 'Change', hanzi: '變' },
@@ -81,25 +104,6 @@ const LABELS: Record<RelationKey, { label: string; hanzi: string }> = {
 }
 
 const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'top']
-
-/**
- * How many columns best fill a box of this shape with n cells? Try every
- * column count and keep whichever makes the cells largest — which is what
- * "fills the space" actually means.
- */
-function bestColumns(n: number, boxW: number, boxH: number): number {
-  let best = 1
-  let bestSize = 0
-  for (let cols = 1; cols <= n; cols++) {
-    const rows = Math.ceil(n / cols)
-    const size = Math.min(boxW / cols, boxH / rows / (1 + CELL_LABEL))
-    if (size > bestSize) {
-      bestSize = size
-      best = cols
-    }
-  }
-  return best
-}
 
 export function focusLayout(selected: number | null, filters: ThreadFilters): FocusLayout {
   if (selected === null) return EMPTY
@@ -129,30 +133,52 @@ export function focusLayout(selected: number | null, filters: ThreadFilters): Fo
 
   if (!seats.length) return EMPTY
 
-  /* ---- fit ---- */
+  /* ---- fit ----
+   * The relations are not one uniform set: six changes are an ordered run
+   * indexed by line, while the structural relations are three singletons of
+   * different kinds. Flowing them all through one grid breaks the run across
+   * rows and reads as an accident. So each kind gets its own register, laid
+   * out as a single row, and both share one cell size so they read as one
+   * system rather than two unrelated bands.
+   */
+
+  const bands: { key: 'change' | 'structure'; seats: FocusSeat[] }[] = []
+  const changes = seats.filter((s) => s.key === 'change')
+  const structure = seats.filter((s) => s.key !== 'change')
+  if (changes.length) bands.push({ key: 'change', seats: changes })
+  if (structure.length) bands.push({ key: 'structure', seats: structure })
 
   const left = -FRAME_W / 2 + RAIL_OFFSET
   const cardBox = FRAME_W * CARD_SHARE
   const gridX = left + cardBox + GUTTER
   const gridW = FRAME_W - cardBox - GUTTER
 
-  const cols = bestColumns(seats.length, gridW, FRAME_H)
-  const rows = Math.ceil(seats.length / cols)
-  const cell = Math.min(gridW / cols, FRAME_H / rows / (1 + CELL_LABEL))
-  const pitchY = cell * (1 + CELL_LABEL)
+  const widest = Math.max(...bands.map((b) => b.seats.length))
+  const stack = bands.length * BAND_H + (bands.length - 1) * BAND_GAP
+  const cell = Math.min(gridW / widest, FRAME_H / stack)
 
-  // centre the grid within its box, both ways
-  const x0 = gridX + (gridW - cols * cell) / 2 + cell / 2
-  const y0 = (rows * pitchY) / 2 - pitchY / 2
+  const bandH = cell * BAND_H
+  const totalH = cell * stack
+  let cursor = totalH / 2
 
-  seats.forEach((s, i) => {
-    const r = Math.floor(i / cols)
-    const c = i % cols
-    // a short final row centres under the ones above it
-    const inRow = Math.min(cols, seats.length - r * cols)
-    const indent = ((cols - inRow) * cell) / 2
-    s.pos.set(x0 + indent + c * cell, y0 - r * pitchY + cell * CELL_LABEL * 0.4, 0)
-  })
+  const registers: FocusRegister[] = []
+
+  for (const band of bands) {
+    const rowW = band.seats.length * cell
+    const x0 = gridX + (gridW - rowW) / 2 + cell / 2
+    const headY = cursor - (cell * HEAD_H) / 2
+    // the glyph sits below its heading; its caption is drawn below it in turn
+    const glyphY = cursor - cell * HEAD_H - (cell * GLYPH_H) / 2
+
+    band.seats.forEach((s, i) => s.pos.set(x0 + i * cell, glyphY, 0))
+    registers.push({
+      key: band.key,
+      label: band.key === 'change' ? 'One line moves' : 'The whole figure turns',
+      hanzi: band.key === 'change' ? '變' : '象',
+      at: new THREE.Vector3(gridX + (gridW - rowW) / 2, headY, 0),
+    })
+    cursor -= bandH + cell * BAND_GAP
+  }
 
   const positions = new Map<number, THREE.Vector3>()
   const cardAt = new THREE.Vector3(left + cardBox / 2, 0, 0)
@@ -161,12 +187,12 @@ export function focusLayout(selected: number | null, filters: ThreadFilters): Fo
 
   return {
     seats,
+    registers,
     positions,
     cardAt,
-    // the focus hexagram fills its share of the width, uniformly — HexCard's
-    // own drawn width is 1.5 units
-    cardScale: (cardBox * 0.92) / 1.5,
-    glyphScale: cell * 0.74,
+    // the focus hexagram fills its share of the width, uniformly
+    cardScale: (cardBox * 0.95) / 1.5,
+    glyphScale: cell * GLYPH_H,
   }
 }
 
