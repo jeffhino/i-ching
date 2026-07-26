@@ -181,8 +181,10 @@ export function focusLayout(selected: number | null, filters: ThreadFilters): Fo
       label: band.key === 'change' ? 'One line moves' : 'The whole figure turns',
       hanzi: band.key === 'change' ? '變' : '象',
       at: new THREE.Vector3(gridX, headY, 0),
-      ruleFrom: new THREE.Vector3(gridX, headY - cell * HEAD_H * 0.42, 0),
-      ruleTo: new THREE.Vector3(gridX + gridW, headY - cell * HEAD_H * 0.42, 0),
+      // the rule sits clear below the heading rather than running through it,
+      // so nothing has to be knocked out of it
+      ruleFrom: new THREE.Vector3(gridX, headY - cell * HEAD_H * 0.72, 0),
+      ruleTo: new THREE.Vector3(gridX + gridW, headY - cell * HEAD_H * 0.72, 0),
     })
     cursor -= bandH + cell * BAND_GAP
   }

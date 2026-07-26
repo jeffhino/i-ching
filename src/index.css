@@ -264,14 +264,8 @@ button {
   white-space: nowrap;
   user-select: none;
   transform: translateY(-50%);
-  padding-right: 52px;
-  background: linear-gradient(
-    90deg,
-    var(--void) 0%,
-    var(--void) 46%,
-    color-mix(in srgb, var(--void) 55%, transparent) 74%,
-    transparent 100%
-  );
+  /* no knockout: the heading sits above its rule, so nothing is painted out */
+  text-shadow: 0 1px 10px var(--void);
 }
 
 .register .rg-cn {
