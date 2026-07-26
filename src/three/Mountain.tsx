@@ -9,7 +9,8 @@ import { HEXAGRAMS } from '../data/hexagrams'
 import { yangCount, inverse, complement, nuclear } from '../data/relations'
 import { useApp, useTokens } from '../store'
 import { buildGlyphTextures, buildHaloTexture } from './glyphs'
-import { focusLayout, exileFor, lineOffsetInGlyph } from './focusLayout'
+import { HexFigure3D } from './HexFigure3D'
+import { focusLayout, exileFor } from './focusLayout'
 import { phys, body } from './physics'
 
 const REDUCED =
@@ -52,6 +53,15 @@ function useFocus() {
     () => (focus && selected !== null ? focusLayout(selected, threads) : null),
     [focus, selected, threads],
   )
+}
+
+/**
+ * Smoothing time for a move: brisk while there is distance to cover, easing out
+ * as it arrives, so a fly-in is quick without banging to a stop.
+ */
+function landing(distance: number, quick = 0.2, gentle = 0.55) {
+  const near = Math.min(1, Math.max(0, 1 - distance / 2.2))
+  return quick + (gentle - quick) * near * near
 }
 
 /** Steps the coupled spring network once per frame, before nodes render */
@@ -290,17 +300,16 @@ function SwayThread({ a, b, seed, color, lineWidth, opacity = 1, dashed, dashSiz
 }
 
 /**
- * The relations view carries no connecting lines — position and treatment say
- * what a line would have said, without the crossings. What it does draw is the
- * band captions, and for each change-neighbour a cinnabar mark on the one line
- * that differs, so the flip is visible rather than inferred.
+ * The seats in the relations view, drawn as geometry so the one line that
+ * differs is simply that colour — no bar laid over the top of it.
  */
-function FocusMarks() {
+function FocusFigures() {
   const tokens = useTokens()
   const layout = useFocus()
   const selected = useApp((s) => s.selected)
   const cardLine = useApp((s) => s.cardLine)
   const pendingMask = useApp((s) => s.pendingMask)
+  const hovered = useApp((s) => s.hovered)
   if (!layout || selected === null) return null
   const activeMask = pendingMask ^ (cardLine !== null ? 1 << cardLine : 0)
   const changing = activeMask !== 0 ? selected ^ activeMask : null
@@ -330,54 +339,28 @@ function FocusMarks() {
           </div>
         </Html>
       ))}
-      {layout.seats
-        .filter((s) => s.line)
-        .map((seat) => (
-          <ChangedLineMark
-            key={`m${seat.value}`}
-            seat={seat}
-            color={tokens.mark}
-            bright={changing === seat.value}
-            scale={layout.glyphScale}
-            hoveredScale={1}
-          />
-        ))}
-
+      {layout.seats.map((seat) => {
+        const lit = changing === seat.value || hovered === seat.value
+        return (
+          <group key={`fig${seat.value}`} position={seat.pos}>
+            <HexFigure3D
+              value={seat.value}
+              scale={layout.glyphScale}
+              colorFor={(line) =>
+                // the line that differs carries the mark colour; the rest is ink
+                seat.line === line
+                  ? tokens.mark
+                  : lit
+                    ? tokens.text
+                    : seat.key === 'nuclear'
+                      ? tokens.yang
+                      : tokens.yang
+              }
+            />
+          </group>
+        )
+      })}
     </group>
-  )
-}
-
-/** A cinnabar bar laid over the line that differs from the focus hexagram. */
-function ChangedLineMark({
-  seat,
-  color,
-  bright,
-  scale,
-}: {
-  seat: { value: number; line?: number; pos: THREE.Vector3 }
-  color: string
-  bright: boolean
-  scale: number
-  hoveredScale?: number
-}) {
-  const mesh = useRef<THREE.Mesh>(null!)
-  const mat = useRef<THREE.MeshBasicMaterial>(null!)
-  const camera = useThree((st) => st.camera)
-
-  useFrame((_, dt) => {
-    const y = seat.pos.y + lineOffsetInGlyph(seat.line ?? 1) * scale
-    mesh.current.position.set(seat.pos.x, y, seat.pos.z + 0.02)
-    mesh.current.scale.setScalar(scale)
-    mesh.current.quaternion.copy(camera.quaternion)
-    easing.dampC(mat.current.color, colorScratch.set(color), 0.3, dt)
-    easing.damp(mat.current, 'opacity', bright ? 0.95 : 0.6, 0.3, dt)
-  })
-
-  return (
-    <mesh ref={mesh}>
-      <planeGeometry args={[0.92, 0.1]} />
-      <meshBasicMaterial ref={mat} transparent toneMapped={false} depthWrite={false} />
-    </mesh>
   )
 }
 
@@ -520,7 +503,13 @@ function GlyphNode({
       // Because it damps toward whatever the layout says, changing a filter
       // and so changing the layout IS the reorganisation — nothing else needed.
       const seat = layout.positions.get(value)
-      easing.damp3(groupRef.current.position, seat ?? exileFor(POSITIONS[value], exile), seat ? 0.5 : 0.9, dt)
+      const goal = seat ?? exileFor(POSITIONS[value], exile)
+      easing.damp3(
+        groupRef.current.position,
+        goal,
+        seat ? landing(groupRef.current.position.distanceTo(goal)) : 0.9,
+        dt,
+      )
     } else {
       groupRef.current.position.copy(POSITIONS[value]).add(phys.offset[value])
     }
@@ -571,7 +560,16 @@ function GlyphNode({
 
     // glyph: fades and swells in as it resolves
     const present = layout ? (layout.positions.has(value) ? 1 : 0) : 1
-    easing.damp(glyphMat.current, 'opacity', relevance * (layout ? 1 : 0.45 + (tier / 6) * 0.55), 0.22, dt)
+    // in the relations view the figure is drawn as geometry; the sprite stays
+    // only as the click target
+    const isSeat = Boolean(layout && seat)
+    easing.damp(
+      glyphMat.current,
+      'opacity',
+      isSeat ? 0 : relevance * (layout ? 1 : 0.45 + (tier / 6) * 0.55),
+      0.22,
+      dt,
+    )
     easing.damp3(
       glyphRef.current.scale,
       layout ? base * emphasis : base * emphasis * (0.82 + relevance * 0.18) * (1 + breath * 0.1),
@@ -588,7 +586,7 @@ function GlyphNode({
     easing.damp(
       haloMat.current,
       'opacity',
-      hidden || !present
+      hidden || !present || (layout && seat)
         ? 0
         : layout
           ? (seat && seat.key !== 'change' ? 0.5 : 0.26) + breath
@@ -720,7 +718,8 @@ function HexCard() {
   useFrame((state, dt) => {
     if (!group.current) return
     // in the relations view the card is held on the left rather than in place
-    easing.damp3(group.current.position, layout ? layout.cardAt : POSITIONS[selected ?? 0], 0.5, dt)
+    const goal = layout ? layout.cardAt : POSITIONS[selected ?? 0]
+    easing.damp3(group.current.position, goal, landing(group.current.position.distanceTo(goal)), dt)
     group.current.quaternion.copy(camera.quaternion)
     // in the relations view the chosen hexagram is the subject, so it outsizes
     // everything arranged around it
@@ -916,8 +915,9 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
       // every frame made the view feel dead — nothing the user did survived to
       // the next frame.
       if (flying.current) {
-        easing.damp3(camera.position, FOCUS_EYE, 0.5, dt)
-        easing.damp3(ctrl.target, FOCUS_TARGET, 0.5, dt)
+        const st = landing(camera.position.distanceTo(FOCUS_EYE), 0.24, 0.6)
+        easing.damp3(camera.position, FOCUS_EYE, st, dt)
+        easing.damp3(ctrl.target, FOCUS_TARGET, st, dt)
         if (camera.position.distanceTo(FOCUS_EYE) < 0.06) flying.current = false
       }
       ctrl.update()
@@ -933,7 +933,7 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
       if (out.lengthSq() < 0.01) out.set(camera.position.x, 0, camera.position.z)
       out.normalize().multiplyScalar(5.2)
       desired.set(p.x + out.x, p.y + 0.4, p.z + out.z)
-      easing.damp3(camera.position, desired, 0.7, dt)
+      easing.damp3(camera.position, desired, landing(camera.position.distanceTo(desired), 0.26, 0.62), dt)
       if (camera.position.distanceTo(desired) < 0.08) flying.current = false
     }
     ctrl.update()
@@ -991,7 +991,7 @@ export function Mountain() {
         <TierRings />
         <Lattice />
         <Threads />
-        <FocusMarks />
+        <FocusFigures />
         <Nodes textures={textures} halo={halo} />
         <HexCard />
       </BodySway>

@@ -212,13 +212,16 @@ export function exileFor(home: THREE.Vector3, target: THREE.Vector3): THREE.Vect
 }
 
 /**
- * Vertical offset of a line's centre within a hexagram glyph, as a fraction of
- * the sprite's height. Mirrors the geometry in glyphs.ts.
+ * A hexagram's proportions, normalised to a figure one unit tall. Taken from
+ * the glyph atlas so a drawn figure and a sprite figure are the same shape.
  */
-export function lineOffsetInGlyph(line: number): number {
-  const CELL = 128
-  const margin = 18
-  const thickness = 11
-  const spacing = (CELL - margin * 2 - thickness) / 5
-  return (margin + thickness / 2 + (line - 1) * spacing) / CELL - 0.5
+const CELL = 128
+export const FIG = {
+  width: 92 / CELL,
+  thickness: 11 / CELL,
+  pitch: ((CELL - 36 - 11) / 5) / CELL,
+  /** each half of a broken line */
+  half: 35 / CELL,
+  /** centre of line 1..6, measured from the figure's own centre */
+  lineY: (line: number) => (18 + 11 / 2 + (line - 1) * ((CELL - 36 - 11) / 5)) / CELL - 0.5,
 }

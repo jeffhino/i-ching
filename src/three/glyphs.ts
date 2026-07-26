@@ -51,6 +51,45 @@ export function buildGlyphTextures(): THREE.Texture[] {
   })
 }
 
+/**
+ * One texture per (line, kind): the same stroke the glyph atlas draws for that
+ * line, alone on a transparent field. Laid over a glyph at the same scale it
+ * repaints exactly that one stroke, so a highlighted line can be coloured
+ * rather than having a bar drawn near it — a separate bar can only ever
+ * approximate the geometry, and the mismatch is visible.
+ */
+export function buildLineTextures(): Map<string, THREE.Texture> {
+  const CELL = 128
+  const margin = 18
+  const thickness = 11
+  const w = CELL - margin * 2
+  const spacing = (CELL - margin * 2 - thickness) / 5
+  const gap = 22
+  const half = (w - gap) / 2
+
+  const out = new Map<string, THREE.Texture>()
+  for (let line = 1; line <= 6; line++) {
+    for (const yang of [true, false]) {
+      const canvas = document.createElement('canvas')
+      canvas.width = CELL
+      canvas.height = CELL
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = '#ffffff'
+      const y = CELL - margin - thickness - (line - 1) * spacing
+      if (yang) {
+        ctx.fillRect(margin, y, w, thickness)
+      } else {
+        ctx.fillRect(margin, y, half, thickness)
+        ctx.fillRect(margin + w - half, y, half, thickness)
+      }
+      const t = new THREE.CanvasTexture(canvas)
+      t.colorSpace = THREE.SRGBColorSpace
+      out.set(`${line}-${yang ? 'y' : 'n'}`, t)
+    }
+  }
+  return out
+}
+
 /** Soft radial glow dot — the node's resting form; the glyph resolves inside it */
 export function buildHaloTexture(): THREE.Texture {
   const S = 128
