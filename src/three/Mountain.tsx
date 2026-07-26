@@ -749,8 +749,6 @@ function HexCard() {
             index={i}
             yang={yang}
             y={y}
-            hovered={hoverLine === i}
-            pending={pending}
             spawnRef={spawnRef}
             color={pending || hoverLine === i ? tokens.mark : tokens.yang}
             onClick={(shift) => {
@@ -805,15 +803,13 @@ interface LineBarProps {
   index: number
   yang: boolean
   y: number
-  hovered: boolean
-  pending: boolean
   color: string
   spawnRef: React.RefObject<number>
   onClick: (shift: boolean) => void
   onHover: (on: boolean) => void
 }
 
-function LineBar({ index, yang, y, hovered, pending, color, spawnRef, onClick, onHover }: LineBarProps) {
+function LineBar({ index, yang, y, color, spawnRef, onClick, onHover }: LineBarProps) {
   const group = useRef<THREE.Group>(null!)
   const mats = useRef<THREE.MeshBasicMaterial[]>([])
   mats.current = []
@@ -863,12 +859,7 @@ function LineBar({ index, yang, y, hovered, pending, color, spawnRef, onClick, o
       {yang
         ? [bar(LINE_W, 0, 'full')]
         : [bar(HALF_W, -(LINE_W - HALF_W) / 2, 'l'), bar(HALF_W, (LINE_W - HALF_W) / 2, 'r')]}
-      {(hovered || pending) && (
-        <mesh position={[0, 0, -0.04]}>
-          <planeGeometry args={[LINE_W + 0.24, LINE_H + 0.18]} />
-          <meshBasicMaterial color={color} transparent opacity={hovered ? 0.18 : 0.12} toneMapped={false} depthWrite={false} />
-        </mesh>
-      )}
+      {/* no plate behind the line: the line itself carries the colour */}
     </group>
   )
 }
