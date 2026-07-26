@@ -9,6 +9,7 @@ import { HEXAGRAMS } from '../data/hexagrams'
 import { yangCount, inverse, complement, nuclear } from '../data/relations'
 import { useApp, useTokens } from '../store'
 import { buildGlyphTextures, buildHaloTexture } from './glyphs'
+import { focusLayout, FOCUS_POS, exileFor } from './focusLayout'
 import { phys, body } from './physics'
 
 const REDUCED =
@@ -41,6 +42,17 @@ export const POSITIONS: THREE.Vector3[] = (() => {
 
 /** Live node positions: layout anchor + spring offset, written each frame */
 export const LIVE_POS: THREE.Vector3[] = POSITIONS.map((p) => p.clone())
+
+/** The relations arrangement, recomputed only when its inputs change. */
+function useFocus() {
+  const focus = useApp((s) => s.focus)
+  const selected = useApp((s) => s.selected)
+  const threads = useApp((s) => s.threads)
+  return useMemo(
+    () => (focus && selected !== null ? focusLayout(selected, threads) : null),
+    [focus, selected, threads],
+  )
+}
 
 /** Steps the coupled spring network once per frame, before nodes render */
 function PhysicsStepper() {
@@ -115,6 +127,7 @@ const springScratch = new THREE.Vector3()
 /** Seven faint tier rings — the mountain's contour lines */
 function TierRings() {
   const tokens = useTokens()
+  const focus = useApp((s) => s.focus)
   const rings = useMemo(
     () =>
       TIER_RADIUS.map((r, t) => {
@@ -138,7 +151,7 @@ function TierRings() {
               points={pts}
               color={tokens.dim}
               transparent
-              opacity={0.07}
+              opacity={focus ? 0 : 0.07}
               lineWidth={0.6}
             />
           ),
@@ -151,6 +164,7 @@ function TierRings() {
 
 function Lattice() {
   const tokens = useTokens()
+  const focus = useApp((s) => s.focus)
   const mat = useRef<THREE.LineBasicMaterial>(null!)
   const { geometry, edges } = useMemo(() => {
     const pairs: [number, number][] = []
@@ -186,6 +200,7 @@ function Lattice() {
       0.5,
       dt,
     )
+    easing.damp(mat.current, 'opacity', focus ? 0 : 0.14, 0.5, dt)
   })
   return (
     <lineSegments geometry={geometry}>
@@ -223,8 +238,10 @@ function SwayThread({ a, b, seed, color, lineWidth, opacity = 1, dashed, dashSiz
     const line = ref.current
     if (!line) return
     const t = state.clock.elapsedTime
+    // both ends track live positions, so a thread follows its hexagrams
+    // whether they are springing on the mountain or seated in the relations view
     swayB.copy(LIVE_POS[b])
-    swayA.copy(POSITIONS[a])
+    swayA.copy(LIVE_POS[a])
     if (trimStart > 0) {
       swayPerp.copy(swayB).sub(swayA)
       const len = swayPerp.length()
@@ -272,13 +289,72 @@ function SwayThread({ a, b, seed, color, lineWidth, opacity = 1, dashed, dashSiz
   )
 }
 
+function FocusThreads() {
+  const tokens = useTokens()
+  const layout = useFocus()
+  const selected = useApp((s) => s.selected)
+  const cardLine = useApp((s) => s.cardLine)
+  const pendingMask = useApp((s) => s.pendingMask)
+  if (!layout || selected === null) return null
+  const activeMask = pendingMask ^ (cardLine !== null ? 1 << cardLine : 0)
+  const changing = activeMask !== 0 ? selected ^ activeMask : null
+
+  const COLOR: Record<string, string> = {
+    change: tokens.yang,
+    inverse: tokens.yin,
+    complement: tokens.yin,
+    nuclear: tokens.mark,
+  }
+
+  return (
+    <group>
+      {layout.groups.map((g) =>
+        g.members.map((m, i) => {
+          const hot = changing === m
+          return (
+            <SwayThread
+              key={`${g.key}-${m}`}
+              a={selected}
+              b={m}
+              seed={i + g.key.length}
+              color={hot ? tokens.mark : COLOR[g.key]}
+              lineWidth={hot ? 2.4 : 1.1}
+              opacity={hot ? 0.95 : 0.34}
+              dashed={g.key === 'inverse' || g.key === 'complement'}
+              dashSize={g.key === 'complement' ? 0.07 : 0.3}
+              gapSize={0.19}
+              trimStart={1.75}
+              trimEnd={0.62}
+            />
+          )
+        }),
+      )}
+      {layout.groups.map((g) => (
+        <Html
+          key={`cap-${g.key}`}
+          position={[g.captionAt.x, g.captionAt.y, g.captionAt.z]}
+          center
+          zIndexRange={[8, 0]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <div className="band-caption">
+            <span className="bc-cn">{g.hanzi}</span>
+            <span className="bc-label">{g.label}</span>
+          </div>
+        </Html>
+      ))}
+    </group>
+  )
+}
+
 function Threads() {
   const tokens = useTokens()
   const selected = useApp((s) => s.selected)
   const threads = useApp((s) => s.threads)
   const cardLine = useApp((s) => s.cardLine)
   const pendingMask = useApp((s) => s.pendingMask)
-  if (selected === null) return null
+  const focus = useApp((s) => s.focus)
+  if (selected === null || focus) return null
   // the change being explored right now: shift-marked lines XOR the hovered line
   const activeMask = pendingMask ^ (cardLine !== null ? 1 << cardLine : 0)
   const nodes: React.ReactNode[] = []
@@ -387,6 +463,8 @@ function GlyphNode({
   const phase = value * 2.399963
   const target = useMemo(() => new THREE.Color(), [])
   const groupRef = useRef<THREE.Group>(null!)
+  const layout = useFocus()
+  const exile = useMemo(() => new THREE.Vector3(), [])
   const dragging = useRef(false)
   const dragPlane = useMemo(() => new THREE.Plane(), [])
   const dragPoint = useMemo(() => new THREE.Vector3(), [])
@@ -401,38 +479,54 @@ function GlyphNode({
   }, [selected])
 
   useFrame((state, dt) => {
-    groupRef.current.position.copy(POSITIONS[value]).add(phys.offset[value])
+    if (layout) {
+      // In the relations view the node glides to its place in the arrangement.
+      // Because it damps toward whatever the layout says, changing a filter
+      // and so changing the layout IS the reorganisation — nothing else needed.
+      const seat = layout.positions.get(value)
+      easing.damp3(groupRef.current.position, seat ?? exileFor(POSITIONS[value], exile), seat ? 0.5 : 0.9, dt)
+    } else {
+      groupRef.current.position.copy(POSITIONS[value]).add(phys.offset[value])
+    }
     LIVE_POS[value].copy(groupRef.current.position)
 
     // shared tint: tier-graded ink, overridden by attention states
     if (isChangeTarget) target.set(tokens.mark)
     else if (hovered) target.set(tokens.text)
+    // in the relations view these are the subject, not distant scenery, so
+    // they read at full strength rather than graded by height on the mountain
+    else if (layout && layout.positions.has(value)) target.set(tokens.yang)
     else target.set(tokens.field).lerp(colorScratch.set(tokens.yang), 0.38 + (tier / 6) * 0.62)
     easing.dampC(glyphMat.current.color, target, 0.3, dt)
     easing.dampC(haloMat.current.color, target, 0.3, dt)
 
     // relevance: how much the glyph has resolved out of the light
+    const inLayout = layout ? layout.positions.has(value) : true
     const d = state.camera.position.distanceTo(POSITIONS[value])
     const proximity = Math.min(1, Math.max(0, (11 - d) / 4.5))
-    const relevance = hidden
+    const relevance = hidden || !inLayout
       ? 0
-      : Math.max(proximity * 0.9, isNeighbor ? 0.9 : 0, hovered || isChangeTarget ? 1 : 0)
+      : layout
+        ? 1
+        : Math.max(proximity * 0.9, isNeighbor ? 0.9 : 0, hovered || isChangeTarget ? 1 : 0)
 
     const breath = REDUCED ? 0 : Math.sin(state.clock.elapsedTime * 0.5 + phase) * 0.07
-    const base = tier === 0 || tier === 6 ? 0.95 : 0.72
+    // uniform size in the relations view; graded by tier on the mountain
+    const base = layout ? 1.15 : tier === 0 || tier === 6 ? 0.95 : 0.72
     const emphasis = isChangeTarget ? 1.5 : hovered ? 1.3 : isNeighbor ? 1.12 : 1
 
     // glyph: fades and swells in as it resolves
-    easing.damp(glyphMat.current, 'opacity', relevance * (0.45 + (tier / 6) * 0.55), 0.22, dt)
+    const present = layout ? (layout.positions.has(value) ? 1 : 0) : 1
+    easing.damp(glyphMat.current, 'opacity', relevance * (layout ? 1 : 0.45 + (tier / 6) * 0.55), 0.22, dt)
     easing.damp3(glyphRef.current.scale, base * emphasis * (0.82 + relevance * 0.18) * (1 + breath * 0.1), 0.18, dt)
 
     // halo: the resting form; dims as the glyph takes over, breathes when idle
-    const haloBase = (tier === 0 || tier === 6 ? 0.52 : 0.4) * emphasis * (1 - relevance * 0.3)
+    const haloBase = (layout ? 0.62 : tier === 0 || tier === 6 ? 0.52 : 0.4) * emphasis * (1 - relevance * 0.3)
     easing.damp3(haloRef.current.scale, haloBase * (1 + breath * 0.5), 0.2, dt)
     easing.damp(
       haloMat.current,
       'opacity',
-      hidden ? 0 : (0.72 + (tier / 6) * 0.26 + breath) * (1 - relevance * 0.55),
+      hidden || !present ? 0 : layout ? 0.3 + breath : (0.72 + (tier / 6) * 0.26 + breath) * (1 - relevance * 0.55),
       0.22,
       dt,
     )
@@ -491,7 +585,19 @@ function GlyphNode({
       <sprite ref={glyphRef}>
         <spriteMaterial ref={glyphMat} map={texture} transparent depthWrite={false} toneMapped={false} />
       </sprite>
-      {hovered && !hidden && (
+      {/* in the relations view every hexagram on show is named, since the
+          whole point is knowing what it is related to */}
+      {layout && layout.positions.has(value) && !hidden && (
+        <Html position={[0, -0.72, 0]} center zIndexRange={[9, 0]} style={{ pointerEvents: 'none' }}>
+          <div className={`seat-label ${hovered ? 'on' : ''}`}>
+            <span className="sl-cn">{HEXAGRAMS[value].hanzi}</span>
+            <span className="sl-name">
+              {HEXAGRAMS[value].kw} · {HEXAGRAMS[value].english}
+            </span>
+          </div>
+        </Html>
+      )}
+      {hovered && !hidden && !layout && (
         <Html position={[0, -0.75, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
           <div className="node-tip">
             <span className="nl-hanzi">{HEXAGRAMS[value].hanzi}</span>
@@ -524,13 +630,16 @@ function HexCard() {
   const pendingMask = useApp((s) => s.pendingMask)
   const togglePendingLine = useApp((s) => s.togglePendingLine)
   const spawnRef = useRef(0)
+  const layout = useFocus()
 
   useEffect(() => {
     spawnRef.current = performance.now() / 1000
   }, [selected])
 
-  useFrame((state) => {
+  useFrame((state, dt) => {
     if (!group.current) return
+    // in the relations view the card is held on the left rather than in place
+    easing.damp3(group.current.position, layout ? FOCUS_POS : POSITIONS[selected ?? 0], 0.5, dt)
     group.current.quaternion.copy(camera.quaternion)
     if (!REDUCED) {
       const t = state.clock.elapsedTime
@@ -547,7 +656,7 @@ function HexCard() {
   const movingCount = yangCount(pendingMask)
 
   return (
-    <group ref={group} position={POSITIONS[selected]}>
+    <group ref={group}>
       {Array.from({ length: 6 }, (_, i) => {
         const yang = Boolean(selected & (1 << i))
         const pending = Boolean(pendingMask & (1 << i))
@@ -679,7 +788,11 @@ function LineBar({ index, yang, y, hovered, pending, color, spawnRef, onClick, o
 
 /* ------------------------------------------------------------------- camera */
 
+const FOCUS_EYE = new THREE.Vector3(0.4, 0, 15.5)
+const FOCUS_TARGET = new THREE.Vector3(0.4, 0, 0)
+
 function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
+  const layout = useFocus()
   const selected = useApp((s) => s.selected)
   const camera = useThree((s) => s.camera)
   const flying = useRef(false)
@@ -703,6 +816,17 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
   useFrame((_, dt) => {
     const ctrl = controls.current
     if (!ctrl) return
+
+    if (layout) {
+      // pull back far enough to hold the whole arrangement
+      desired.copy(FOCUS_EYE)
+      desired.z = Math.max(13, 8 + layout.height * 1.15)
+      easing.damp3(camera.position, desired, 0.6, dt)
+      easing.damp3(ctrl.target, FOCUS_TARGET, 0.6, dt)
+      ctrl.update()
+      return
+    }
+
     targetV.copy(selected !== null ? POSITIONS[selected] : ORIGIN)
     easing.damp3(ctrl.target, targetV, 0.5, dt)
 
@@ -745,6 +869,7 @@ function Effects() {
 export function Mountain() {
   const select = useApp((s) => s.select)
   const selected = useApp((s) => s.selected)
+  const focusMode = useApp((s) => s.focus)
   const controls = useRef<OrbitControlsImpl>(null)
   const textures = useMemo(() => buildGlyphTextures(), [])
   const halo = useMemo(() => buildHaloTexture(), [])
@@ -756,6 +881,8 @@ export function Mountain() {
     w.__select = select
     w.__study = setStudyOpen
     w.__line = useApp.getState().setCardLine
+    w.__focus = useApp.getState().setFocus
+    w.__filter = useApp.getState().toggleThread
   }, [select, setStudyOpen])
 
   return (
@@ -767,6 +894,7 @@ export function Mountain() {
         <TierRings />
         <Lattice />
         <Threads />
+        <FocusThreads />
         <Nodes textures={textures} halo={halo} />
         <HexCard />
       </BodySway>
@@ -778,7 +906,8 @@ export function Mountain() {
         rotateSpeed={0.55}
         zoomSpeed={0.65}
         enablePan={false}
-        autoRotate={!REDUCED && selected === null}
+        enableRotate={!focusMode}
+        autoRotate={!REDUCED && selected === null && !focusMode}
         autoRotateSpeed={0.25}
         minDistance={3.2}
         maxDistance={30}

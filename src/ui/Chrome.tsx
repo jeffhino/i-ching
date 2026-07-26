@@ -72,6 +72,8 @@ export function InfoStrip() {
   const selected = useApp((s) => s.selected)
   const hovered = useApp((s) => s.hovered)
   const setStudyOpen = useApp((s) => s.setStudyOpen)
+  const focus = useApp((s) => s.focus)
+  const setFocus = useApp((s) => s.setFocus)
 
   const cardLine = useApp((s) => s.cardLine)
   const pendingMask = useApp((s) => s.pendingMask)
@@ -133,9 +135,14 @@ export function InfoStrip() {
         {' · '}nuclear {rel.nuclear.kw} · {rel.nuclear.english}
       </span>
       {selected === value && (
-        <button className="studybtn" onClick={() => setStudyOpen(true)}>
-          Study
-        </button>
+        <>
+          <button className={`studybtn ghost ${focus ? 'on' : ''}`} onClick={() => setFocus(!focus)}>
+            {focus ? 'Mountain' : 'Relations'}
+          </button>
+          <button className="studybtn" onClick={() => setStudyOpen(true)}>
+            Study
+          </button>
+        </>
       )}
     </footer>
   )

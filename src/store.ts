@@ -21,6 +21,8 @@ interface AppState {
   cardLine: number | null
   /** bitmask of lines shift-marked as moving — a multi-line change in progress */
   pendingMask: number
+  /** the relations view: one hexagram held left, its relatives arranged right */
+  focus: boolean
 
   setTheme: (id: string) => void
   toggleMode: () => void
@@ -30,6 +32,7 @@ interface AppState {
   setStudyOpen: (open: boolean) => void
   setCardLine: (line: number | null) => void
   togglePendingLine: (bit: number) => void
+  setFocus: (on: boolean) => void
 }
 
 const prefersLight =
@@ -45,6 +48,7 @@ export const useApp = create<AppState>((set) => ({
   studyOpen: false,
   cardLine: null,
   pendingMask: 0,
+  focus: false,
 
   setTheme: (id) => set({ themeId: id }),
   toggleMode: () => set((s) => ({ mode: s.mode === 'dark' ? 'light' : 'dark' })),
@@ -53,6 +57,7 @@ export const useApp = create<AppState>((set) => ({
       selected: value,
       cardLine: null,
       pendingMask: 0,
+      focus: value === null ? false : s.focus,
       studyOpen: value === null ? false : s.studyOpen,
     })),
   hover: (value) => set({ hovered: value }),
@@ -61,6 +66,7 @@ export const useApp = create<AppState>((set) => ({
   setStudyOpen: (open) => set({ studyOpen: open }),
   setCardLine: (line) => set({ cardLine: line }),
   togglePendingLine: (bit) => set((s) => ({ pendingMask: s.pendingMask ^ (1 << bit) })),
+  setFocus: (on) => set({ focus: on }),
 }))
 
 export function useTokens(): ModeTokens {

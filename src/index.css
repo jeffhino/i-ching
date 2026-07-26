@@ -235,6 +235,76 @@ button {
   padding: 6px 16px;
 }
 
+.studybtn.ghost {
+  margin-left: auto;
+  color: var(--dim);
+  border-color: color-mix(in srgb, var(--yang) 22%, transparent);
+}
+
+.studybtn.ghost + .studybtn {
+  margin-left: 10px;
+}
+
+.studybtn.ghost.on {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--yang) 55%, transparent);
+}
+
+.studybtn.ghost:hover {
+  color: var(--text);
+}
+
+.seat-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  white-space: nowrap;
+  user-select: none;
+  text-shadow: 0 1px 7px var(--void);
+  transition: opacity 0.25s ease;
+  opacity: 0.72;
+}
+
+.seat-label.on {
+  opacity: 1;
+}
+
+.seat-label .sl-cn {
+  font-family: var(--hanzi);
+  font-size: 14px;
+  color: var(--mark);
+}
+
+.seat-label .sl-name {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--text);
+}
+
+.band-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  white-space: nowrap;
+  user-select: none;
+  text-align: right;
+}
+
+.band-caption .bc-cn {
+  font-family: var(--hanzi);
+  font-size: 15px;
+  color: var(--mark);
+}
+
+.band-caption .bc-label {
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
 .studybtn:hover {
   background: color-mix(in srgb, var(--mark) 12%, transparent);
 }
