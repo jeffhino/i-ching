@@ -2,6 +2,7 @@ import { HEXAGRAMS, trigramsOf } from '../data/hexagrams'
 import { relationsOf } from '../data/relations'
 import { THEMES } from '../themes/themes'
 import { useApp } from '../store'
+import { yilinFor } from '../content/sources'
 
 export function TopBar() {
   const themeId = useApp((s) => s.themeId)
@@ -71,6 +72,34 @@ export function InfoStrip() {
   const selected = useApp((s) => s.selected)
   const hovered = useApp((s) => s.hovered)
   const setStudyOpen = useApp((s) => s.setStudyOpen)
+
+  const cardLine = useApp((s) => s.cardLine)
+  const pendingMask = useApp((s) => s.pendingMask)
+
+  // While a change is being explored, the strip carries the Forest of Changes
+  // verse for that exact passage — it has the width the 3D label does not.
+  const activeMask = pendingMask ^ (cardLine !== null ? 1 << cardLine : 0)
+  if (selected !== null && activeMask !== 0) {
+    const from = HEXAGRAMS[selected]
+    const to = HEXAGRAMS[selected ^ activeMask]
+    const y = yilinFor(from.kw, to.kw)
+    return (
+      <footer className="infostrip verse">
+        <span className="strip-hanzi">{from.hanzi}</span>
+        <span className="dimtext">
+          {from.kw} → {to.kw} · {to.english}
+        </span>
+        {y ? (
+          <span className="yilin-verse">
+            {y.verse}
+            {y.original && <em className="yilin-cn">{y.original}</em>}
+          </span>
+        ) : (
+          <span className="dimtext">The Forest of Changes has no verse for this passage.</span>
+        )}
+      </footer>
+    )
+  }
 
   const value = hovered ?? selected
   if (value === null) {

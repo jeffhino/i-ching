@@ -202,6 +202,28 @@ button {
   color: var(--dim);
 }
 
+.infostrip.verse {
+  align-items: baseline;
+}
+
+.yilin-verse {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.yilin-verse .yilin-cn {
+  font-family: var(--hanzi);
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--dim);
+  margin-left: 12px;
+  opacity: 0.7;
+}
+
 .studybtn {
   margin-left: auto;
   font-size: 11.5px;
@@ -270,28 +292,31 @@ button {
   font-style: italic;
 }
 
+.node-label .nl-hanzi,
+.node-label .nl-name,
+.node-label .nl-hint {
+  white-space: nowrap;
+}
+
 .node-label .nl-yilin {
   font-size: 12.5px;
   font-style: italic;
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--yang);
-  max-width: 22em;
-  white-space: normal;
   text-align: center;
-  margin-top: 6px;
-  opacity: 0.85;
+  margin-top: 8px;
+  opacity: 0.9;
+  text-wrap: balance;
 }
 
 .node-label .nl-yilin-cn {
   font-family: var(--hanzi);
   font-size: 11px;
-  line-height: 1.7;
+  line-height: 1.8;
   color: var(--dim);
-  max-width: 22em;
-  white-space: normal;
   text-align: center;
-  margin-top: 3px;
-  opacity: 0.7;
+  margin-top: 4px;
+  opacity: 0.6;
 }
 
 .node-label .nl-travel {
