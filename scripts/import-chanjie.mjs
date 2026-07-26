@@ -12,14 +12,20 @@
  * at the head of a passage. Constraining the search to the expected hexagram
  * makes it robust against names appearing incidentally in commentary.
  *
- * Usage: node scripts/import-chanjie.mjs [--write]
+ * Usage: node scripts/import-chanjie.mjs [source-dir] [--write]
+ *        CHANJIE_DIR=/path/to/ChanJie node scripts/import-chanjie.mjs --write
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const SRC = '/Users/eru/erusterm/CommandCenter/Sources/CommandCenter/Resources/ChanJie'
+/**
+ * Where the already-translated Chan commentary lives. This came from an
+ * earlier project of the author's rather than from the network, so the path is
+ * a machine-local default and can be overridden on the command line.
+ */
+const SRC = process.argv[2] ?? process.env.CHANJIE_DIR ?? '../CommandCenter/Resources/ChanJie'
 const OUT = resolve(HERE, '../src/content/chanjie.json')
 
 /** Hexagram hanzi names by King Wen number. */

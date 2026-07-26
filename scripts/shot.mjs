@@ -8,7 +8,9 @@ import puppeteer from 'puppeteer-core'
 const [, , out = 'shot.png', url = 'http://localhost:5173', action = ''] = process.argv
 
 const browser = await puppeteer.launch({
-  executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  // macOS default; override for another machine or a different browser
+  executablePath:
+    process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: 'new',
   args: ['--hide-scrollbars', '--window-size=1440,900', '--force-color-profile=srgb'],
 })
