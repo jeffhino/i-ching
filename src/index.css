@@ -49,6 +49,7 @@ button {
 
 /* ---------- top bar ---------- */
 .topbar {
+  z-index: 30;
   position: absolute;
   top: 0;
   left: 0;
@@ -115,6 +116,7 @@ button {
 
 /* ---------- rail ---------- */
 .rail {
+  z-index: 30;
   position: absolute;
   left: 0;
   top: 61px;
@@ -172,6 +174,7 @@ button {
 
 /* ---------- info strip ---------- */
 .infostrip {
+  z-index: 30;
   position: absolute;
   left: 0;
   right: 0;
@@ -261,8 +264,14 @@ button {
   white-space: nowrap;
   user-select: none;
   transform: translateY(-50%);
-  padding-right: 14px;
-  background: linear-gradient(90deg, var(--void) 78%, transparent);
+  padding-right: 52px;
+  background: linear-gradient(
+    90deg,
+    var(--void) 0%,
+    var(--void) 46%,
+    color-mix(in srgb, var(--void) 55%, transparent) 74%,
+    transparent 100%
+  );
 }
 
 .register .rg-cn {
@@ -469,6 +478,7 @@ button {
 
 /* ---------- study panel ---------- */
 .study-panel {
+  z-index: 40;
   position: absolute;
   top: 61px;
   right: 0;
