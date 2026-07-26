@@ -1,14 +1,14 @@
 /**
  * Pluggable study-content source.
  *
- * Design decision (2026-07-25): personal vault notes are NOT imported yet,
+ * Design decision (2026-07-25): personal study notes are NOT imported yet,
  * but the app must support them later without restructuring. Anything that
  * can answer these questions can be a source; sources are consulted in
  * order and the first answer wins.
  *
  * Planned sources:
  *  - BuiltinSource   — public-domain classical text + hanzi (content milestone)
- *  - VaultSource     — "A Warrior's Guide to the I Ching" notes (user-authored, later)
+ *  - NotesSource     — the author's own study notes (later)
  */
 export interface StudyText {
   judgment: string

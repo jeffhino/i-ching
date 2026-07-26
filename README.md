@@ -41,7 +41,7 @@ screen), text/dim, and a glow budget. Switching themes crossfades every role at 
   All motion is frame-rate-independent damping (`maath/easing`); `prefers-reduced-motion`
   disables breath and auto-rotation.
 - `src/content/source.ts` — pluggable study-content sources. Classical text (public
-  domain) is the next content milestone; a personal-vault notes source is planned but
+  domain) is the next content milestone; a personal notes source is planned but
   intentionally not wired yet.
 - `src/oracle/provider.ts` — LLM interpretation interface, strictly prompt-gated (the
   oracle never runs unasked). Default provider will shell out to the local `claude` CLI
@@ -53,4 +53,4 @@ screen), text/dim, and a glow budget. Switching themes crossfades every role at 
 2. Classical text content + hanzi for all 64 hexagrams
 3. Cast flow (yarrow/coin) + transformation animation along the lattice
 4. Oracle sidecar (`claude` CLI provider)
-5. Vault notes source ("A Warrior's Guide to the I Ching")
+5. Personal notes source

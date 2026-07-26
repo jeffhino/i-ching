@@ -66,8 +66,8 @@ Wings**. There is no second one. Everything else worth having is in copyright.
 Ouyi's 周易禪解 is a Ming text and its Chinese is public domain, but the two
 digital editions carry different terms:
 
-- **ctext.org** — where the bulk of our Chinese came from, via the user's own
-  earlier scrape. ctext's terms prohibit automated bulk download. We do not
+- **ctext.org** — where the bulk of our Chinese came from, via an earlier
+  extract. ctext's terms prohibit automated bulk download. We do not
   re-scrape it; the existing extract is reused and the site is linked, not
   crawled.
 - **CBETA** (`J20nB096`) — used only to repair four hexagrams (46, 49, 50, 51)
