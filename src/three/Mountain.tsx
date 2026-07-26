@@ -589,7 +589,13 @@ function HexCard() {
               {(() => {
                 // the Forest of Changes has a verse for this exact passage
                 const y = yilinFor(h.kw, previewTarget.kw)
-                return y ? <span className="nl-yilin">{y.verse}</span> : null
+                if (!y) return null
+                return (
+                  <>
+                    <span className="nl-yilin">{y.verse}</span>
+                    {y.original && <span className="nl-yilin-cn">{y.original}</span>}
+                  </>
+                )
               })()}
             </>
           ) : (

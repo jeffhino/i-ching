@@ -140,7 +140,10 @@ export interface YilinEntry {
   from: number
   /** King Wen number of the hexagram it changes into */
   to: number
+  /** English */
   verse: string
+  /** the Chinese, once a translation exists to sit beside it */
+  original?: string
   /** the anonymous Qing commentary printed with this edition */
   note?: string
   /** the received text is damaged; this verse also appears elsewhere */

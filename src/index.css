@@ -271,8 +271,8 @@ button {
 }
 
 .node-label .nl-yilin {
-  font-family: var(--hanzi);
   font-size: 12.5px;
+  font-style: italic;
   line-height: 1.7;
   color: var(--yang);
   max-width: 22em;
@@ -280,6 +280,18 @@ button {
   text-align: center;
   margin-top: 6px;
   opacity: 0.85;
+}
+
+.node-label .nl-yilin-cn {
+  font-family: var(--hanzi);
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--dim);
+  max-width: 22em;
+  white-space: normal;
+  text-align: center;
+  margin-top: 3px;
+  opacity: 0.7;
 }
 
 .node-label .nl-travel {
