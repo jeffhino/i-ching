@@ -2,6 +2,7 @@
 import { HEXAGRAMS, BY_KW } from '../src/data/hexagrams'
 import { inverse, complement, nuclear, yangCount } from '../src/data/relations'
 import { SOVEREIGN, HOUSES, houseOf, analyzeLine, rulingLines, structureOf, MOON_PHASES, LUMINARIES } from '../src/data/structure'
+import { focusLayout, METRICS } from '../src/three/focusLayout'
 
 let failures = 0
 function check(name: string, ok: boolean) {
@@ -121,8 +122,68 @@ check('waning moon loses a yang line at each phase', waning.map((m) => yangCount
 check('the luminaries stand outside the lunar cycle', Object.keys(LUMINARIES).every((t) => !MOON_PHASES.some((m) => m.trigram === Number(t))))
 check('six phases plus two luminaries account for all eight trigrams', MOON_PHASES.length + Object.keys(LUMINARIES).length === 8)
 
+
+/* ------------------------------------------------ relations view geometry --- */
+
+const ALL = { change: true, inverse: true, complement: true, nuclear: true }
+const CHANGE_ONLY = { change: true, inverse: false, complement: false, nuclear: false }
+
+for (const [name, filters] of [['all filters', ALL], ['change only', CHANGE_ONLY]] as const) {
+  // 41 Decrease: distinct inverse, complement and nuclear, so every band appears
+  const L = focusLayout(BY_KW[41].value, filters)
+  const cell = L.cell
+
+  for (const r of L.registers) {
+    const ruleY = r.ruleFrom.y
+    // the heading sits ABOVE its rule, never on it — otherwise the background
+    // has to be knocked out behind the text, which reads as a panel
+    check(`${name}: ${r.key} heading is above its rule`, r.at.y > ruleY)
+    const headGap = r.at.y - ruleY
+    check(
+      `${name}: ${r.key} heading-to-rule gap is tight`,
+      headGap > 0 && headGap < cell * (METRICS.HEAD_TEXT / 2 + METRICS.HEAD_TO_RULE) * 1.05,
+    )
+    // and the rule sits above the glyphs of its own band, close to them
+    const mine = L.seats.filter((s) => (r.key === 'change' ? s.key === 'change' : s.key !== 'change'))
+    const glyphTop = Math.max(...mine.map((s) => s.pos.y)) + (cell * METRICS.GLYPH_H) / 2
+    check(`${name}: ${r.key} rule is above its glyphs`, ruleY > glyphTop)
+    const ruleGap = ruleY - glyphTop
+    check(`${name}: ${r.key} rule-to-glyph gap is tight`, ruleGap > 0 && ruleGap < cell * METRICS.RULE_TO_GLYPH * 1.05)
+    // the two gaps should be of comparable order, not lopsided
+    check(`${name}: ${r.key} the two gaps are not lopsided`, headGap / ruleGap < 3 && ruleGap / headGap < 3)
+    // rules run the full measure, from one margin
+    check(`${name}: ${r.key} rule spans the measure`, r.ruleTo.x - r.ruleFrom.x > cell * 3)
+  }
+  // every register hangs from the same left margin
+  const margins = new Set(L.registers.map((r) => r.at.x.toFixed(4)))
+  check(`${name}: registers share one left margin`, margins.size === 1)
+  // bands do not collide
+  if (L.registers.length > 1) {
+    const [a, b] = L.registers
+    check(`${name}: bands are ordered top to bottom`, a.at.y > b.at.y)
+  }
+}
+
+// opening the study panel narrows the frame: the arrangement fits beside it
+{
+  const wide = focusLayout(BY_KW[41].value, ALL, false)
+  const narrow = focusLayout(BY_KW[41].value, ALL, true)
+  const right = (l: typeof wide) => Math.max(...l.seats.map((s) => s.pos.x)) + (l.cell * 0.5)
+  check('the panel narrows the arrangement', right(narrow) < right(wide))
+  check('the narrowed arrangement still seats everything', narrow.seats.length === wide.seats.length)
+  check('cells shrink rather than overflow', narrow.cell < wide.cell)
+}
+
+// a relation resolving to the hexagram itself takes no seat: hexagram 2 is its
+// own inverse and its own nucleus, so only the complement should appear
+const kun = focusLayout(BY_KW[2].value, ALL)
+check('self-relations take no seat', kun.seats.filter((s) => s.key !== 'change').length === 1)
+check('change still seats all six', kun.seats.filter((s) => s.key === 'change').length === 6)
+
 if (failures === 0)
   console.log(
-    'all invariants hold — 64 hexagrams, King Wen pairing, relations, nuclear attractors, tiers, sovereign cycle, najia moon phases, eight houses, line analysis',
+    'all invariants hold — 64 hexagrams, King Wen pairing, relations, nuclear attractors,\n' +
+      '  tiers, sovereign cycle, najia moon phases, eight houses, line analysis,\n' +
+      '  relations-view band geometry',
   )
 process.exit(failures ? 1 : 0)

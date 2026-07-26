@@ -49,9 +49,10 @@ function useFocus() {
   const focus = useApp((s) => s.focus)
   const selected = useApp((s) => s.selected)
   const threads = useApp((s) => s.threads)
+  const studyOpen = useApp((s) => s.studyOpen)
   return useMemo(
-    () => (focus && selected !== null ? focusLayout(selected, threads) : null),
-    [focus, selected, threads],
+    () => (focus && selected !== null ? focusLayout(selected, threads, studyOpen) : null),
+    [focus, selected, threads, studyOpen],
   )
 }
 
@@ -662,7 +663,10 @@ function GlyphNode({
           zIndexRange={[9, 0]}
           style={{ pointerEvents: 'none' }}
         >
-          <div className={`seat-label ${hovered ? 'on' : ''}`}>
+          <div
+            className={`seat-label ${hovered ? 'on' : ''}`}
+            style={{ fontSize: `${Math.max(0.62, Math.min(1.05, layout.glyphScale)) * 11}px` }}
+          >
             <span className={`sl-rel ${seat?.key ?? ''}`}>{seat?.caption}</span>
             <span className="sl-name">
               <em>{HEXAGRAMS[value].hanzi}</em> {HEXAGRAMS[value].kw} · {HEXAGRAMS[value].english}

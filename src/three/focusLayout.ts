@@ -49,6 +49,8 @@ export interface FocusRegister {
 
 export interface FocusLayout {
   seats: FocusSeat[]
+  /** the cell size the fit settled on */
+  cell: number
   /** the headings, one per band */
   registers: FocusRegister[]
   positions: Map<number, THREE.Vector3>
@@ -62,6 +64,7 @@ export interface FocusLayout {
 
 const EMPTY: FocusLayout = {
   seats: [],
+  cell: 1,
   registers: [],
   positions: new Map(),
   cardAt: new THREE.Vector3(),
@@ -80,6 +83,8 @@ const EMPTY: FocusLayout = {
  */
 const FRAME_W = 13.5
 const FRAME_H = 7.9
+/** the study panel covers this much of the width when it is open */
+const PANEL_W = 4.6
 /** the rail sits on the left, so the content's centre shifts right of the origin */
 const RAIL_OFFSET = 0.9
 
@@ -95,9 +100,20 @@ const GUTTER = 0.75
  */
 const GLYPH_H = 0.76
 const LABEL_H = 0.36
-const HEAD_H = 0.32
+/**
+ * The head of a band, stacked explicitly: the heading's own height, the air
+ * below it, the rule, and the air below that. Positioning the rule relative to
+ * the heading's centre instead left the two gaps lopsided.
+ */
+const HEAD_TEXT = 0.15
+const HEAD_TO_RULE = 0.05
+const RULE_TO_GLYPH = 0.09
+const HEAD_H = HEAD_TEXT + HEAD_TO_RULE + RULE_TO_GLYPH
 const BAND_GAP = 0.46
 const BAND_H = HEAD_H + GLYPH_H + LABEL_H
+
+/** the band metrics, in multiples of the cell, exposed so they can be tested */
+export const METRICS = { GLYPH_H, LABEL_H, HEAD_TEXT, HEAD_TO_RULE, RULE_TO_GLYPH, HEAD_H, BAND_GAP, BAND_H }
 
 const LABELS: Record<RelationKey, { label: string; hanzi: string }> = {
   change: { label: 'Change', hanzi: '變' },
@@ -108,7 +124,12 @@ const LABELS: Record<RelationKey, { label: string; hanzi: string }> = {
 
 const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'top']
 
-export function focusLayout(selected: number | null, filters: ThreadFilters): FocusLayout {
+export function focusLayout(
+  selected: number | null,
+  filters: ThreadFilters,
+  /** the study panel takes the right of the frame; the arrangement fits beside it */
+  panelOpen = false,
+): FocusLayout {
   if (selected === null) return EMPTY
 
   const seats: FocusSeat[] = []
@@ -151,10 +172,11 @@ export function focusLayout(selected: number | null, filters: ThreadFilters): Fo
   if (changes.length) bands.push({ key: 'change', seats: changes })
   if (structure.length) bands.push({ key: 'structure', seats: structure })
 
+  const frameW = FRAME_W - (panelOpen ? PANEL_W : 0)
   const left = -FRAME_W / 2 + RAIL_OFFSET
-  const cardBox = FRAME_W * CARD_SHARE
+  const cardBox = frameW * CARD_SHARE
   const gridX = left + cardBox + GUTTER
-  const gridW = FRAME_W - cardBox - GUTTER
+  const gridW = frameW - cardBox - GUTTER
 
   const widest = Math.max(...bands.map((b) => b.seats.length))
   const stack = bands.length * BAND_H + (bands.length - 1) * BAND_GAP
@@ -171,7 +193,8 @@ export function focusLayout(selected: number | null, filters: ThreadFilters): Fo
     // own width put the two headings at two different indents, which is what
     // reads as careless more than any single element does.
     const x0 = gridX + cell / 2
-    const headY = cursor - (cell * HEAD_H) / 2
+    const headY = cursor - (cell * HEAD_TEXT) / 2
+    const ruleY = cursor - cell * (HEAD_TEXT + HEAD_TO_RULE)
     // the glyph sits below its heading; its caption is drawn below it in turn
     const glyphY = cursor - cell * HEAD_H - (cell * GLYPH_H) / 2
 
@@ -183,8 +206,8 @@ export function focusLayout(selected: number | null, filters: ThreadFilters): Fo
       at: new THREE.Vector3(gridX, headY, 0),
       // the rule sits clear below the heading rather than running through it,
       // so nothing has to be knocked out of it
-      ruleFrom: new THREE.Vector3(gridX, headY - cell * HEAD_H * 0.72, 0),
-      ruleTo: new THREE.Vector3(gridX + gridW, headY - cell * HEAD_H * 0.72, 0),
+      ruleFrom: new THREE.Vector3(gridX, ruleY, 0),
+      ruleTo: new THREE.Vector3(gridX + gridW, ruleY, 0),
     })
     cursor -= bandH + cell * BAND_GAP
   }
@@ -196,6 +219,7 @@ export function focusLayout(selected: number | null, filters: ThreadFilters): Fo
 
   return {
     seats,
+    cell,
     registers,
     positions,
     cardAt,

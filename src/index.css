@@ -286,7 +286,10 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  white-space: nowrap;
+  /* the name wraps within its cell rather than running into its neighbour */
+  max-width: 9.5em;
+  text-align: center;
+  line-height: 1.3;
   user-select: none;
   text-shadow: 0 1px 7px var(--void);
   transition: opacity 0.25s ease;
@@ -298,7 +301,8 @@ button {
 }
 
 .seat-label .sl-rel {
-  font-size: 9.5px;
+  white-space: nowrap;
+  font-size: 0.87em;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--dim);
@@ -314,7 +318,7 @@ button {
 }
 
 .seat-label .sl-name {
-  font-size: 11px;
+  font-size: 1em;
   letter-spacing: 0.06em;
   color: var(--text);
 }
@@ -322,7 +326,7 @@ button {
 .seat-label .sl-name em {
   font-family: var(--hanzi);
   font-style: normal;
-  font-size: 13px;
+  font-size: 1.18em;
   color: var(--mark);
   margin-right: 3px;
 }
