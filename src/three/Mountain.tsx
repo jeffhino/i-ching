@@ -59,7 +59,7 @@ function useFocus() {
  * Smoothing time for a move: brisk while there is distance to cover, easing out
  * as it arrives, so a fly-in is quick without banging to a stop.
  */
-function landing(distance: number, quick = 0.2, gentle = 0.55) {
+function landing(distance: number, quick = 0.34, gentle = 0.85) {
   const near = Math.min(1, Math.max(0, 1 - distance / 2.2))
   return quick + (gentle - quick) * near * near
 }
@@ -906,7 +906,7 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
       // every frame made the view feel dead — nothing the user did survived to
       // the next frame.
       if (flying.current) {
-        const st = landing(camera.position.distanceTo(FOCUS_EYE), 0.24, 0.6)
+        const st = landing(camera.position.distanceTo(FOCUS_EYE), 0.4, 0.95)
         easing.damp3(camera.position, FOCUS_EYE, st, dt)
         easing.damp3(ctrl.target, FOCUS_TARGET, st, dt)
         if (camera.position.distanceTo(FOCUS_EYE) < 0.06) flying.current = false
@@ -924,7 +924,7 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
       if (out.lengthSq() < 0.01) out.set(camera.position.x, 0, camera.position.z)
       out.normalize().multiplyScalar(5.2)
       desired.set(p.x + out.x, p.y + 0.4, p.z + out.z)
-      easing.damp3(camera.position, desired, landing(camera.position.distanceTo(desired), 0.26, 0.62), dt)
+      easing.damp3(camera.position, desired, landing(camera.position.distanceTo(desired), 0.42, 0.98), dt)
       if (camera.position.distanceTo(desired) < 0.08) flying.current = false
     }
     ctrl.update()
