@@ -308,6 +308,16 @@ function FocusMarks() {
   return (
     <group>
       {layout.registers.map((r) => (
+        <Line
+          key={`rule-${r.key}`}
+          points={[r.ruleFrom, r.ruleTo]}
+          color={tokens.yang}
+          transparent
+          opacity={0.13}
+          lineWidth={0.8}
+        />
+      ))}
+      {layout.registers.map((r) => (
         <Html
           key={`reg-${r.key}`}
           position={[r.at.x, r.at.y, r.at.z]}
@@ -475,6 +485,7 @@ function GlyphNode({
   const haloMat = useRef<THREE.SpriteMaterial>(null!)
   const select = useApp((s) => s.select)
   const hover = useApp((s) => s.hover)
+  const setCardLine = useApp((s) => s.setCardLine)
   const hovered = useApp((s) => s.hovered) === value
   const selected = useApp((s) => s.selected)
   const cardLine = useApp((s) => s.cardLine)
@@ -625,12 +636,16 @@ function GlyphNode({
       onPointerOver={(e) => {
         e.stopPropagation()
         hover(value)
+        // the link runs both ways: pointing at a neighbour lights the line on
+        // the focus hexagram that produces it, so no connector is needed
+        if (seat?.line) setCardLine(seat.line - 1)
         if (!REDUCED && !dragging.current)
           phys.impulse(value, springScratch.copy(e.ray.direction).multiplyScalar(0.22))
         document.body.style.cursor = 'pointer'
       }}
       onPointerOut={() => {
         hover(null)
+        if (seat?.line) setCardLine(null)
         if (!dragging.current) document.body.style.cursor = ''
       }}
     >
@@ -738,7 +753,7 @@ function HexCard() {
             hovered={hoverLine === i}
             pending={pending}
             spawnRef={spawnRef}
-            color={pending || hoverLine === i ? tokens.mark : yang ? tokens.yang : tokens.yin}
+            color={pending || hoverLine === i ? tokens.mark : tokens.yang}
             onClick={(shift) => {
               if (shift || pendingMask !== 0) togglePendingLine(i)
               else select(selected ^ (1 << i))

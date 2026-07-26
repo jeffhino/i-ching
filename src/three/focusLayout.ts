@@ -42,6 +42,9 @@ export interface FocusRegister {
   label: string
   hanzi: string
   at: THREE.Vector3
+  /** the register's rule: full measure, so a short row still sits on something */
+  ruleFrom: THREE.Vector3
+  ruleTo: THREE.Vector3
 }
 
 export interface FocusLayout {
@@ -81,7 +84,7 @@ const FRAME_H = 7.9
 const RAIL_OFFSET = 0.9
 
 /** the focus hexagram takes this share of the width; the grid takes the rest */
-const CARD_SHARE = 0.26
+const CARD_SHARE = 0.23
 /** air between the focus hexagram and the grid */
 const GUTTER = 0.75
 
@@ -164,8 +167,10 @@ export function focusLayout(selected: number | null, filters: ThreadFilters): Fo
   const registers: FocusRegister[] = []
 
   for (const band of bands) {
-    const rowW = band.seats.length * cell
-    const x0 = gridX + (gridW - rowW) / 2 + cell / 2
+    // Every register hangs from the same left margin. Centring each row on its
+    // own width put the two headings at two different indents, which is what
+    // reads as careless more than any single element does.
+    const x0 = gridX + cell / 2
     const headY = cursor - (cell * HEAD_H) / 2
     // the glyph sits below its heading; its caption is drawn below it in turn
     const glyphY = cursor - cell * HEAD_H - (cell * GLYPH_H) / 2
@@ -175,7 +180,9 @@ export function focusLayout(selected: number | null, filters: ThreadFilters): Fo
       key: band.key,
       label: band.key === 'change' ? 'One line moves' : 'The whole figure turns',
       hanzi: band.key === 'change' ? '變' : '象',
-      at: new THREE.Vector3(gridX + (gridW - rowW) / 2, headY, 0),
+      at: new THREE.Vector3(gridX, headY, 0),
+      ruleFrom: new THREE.Vector3(gridX, headY - cell * HEAD_H * 0.42, 0),
+      ruleTo: new THREE.Vector3(gridX + gridW, headY - cell * HEAD_H * 0.42, 0),
     })
     cursor -= bandH + cell * BAND_GAP
   }
