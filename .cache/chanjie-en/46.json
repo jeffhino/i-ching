@@ -1,5 +1,54 @@
 {"kw": 46, "passages": [
-  {"role":"judgment","original":"升。元亨。用見大人勿恤。南征吉。","text":"Shêng (Ascending). Great success. By this one sees the great man; be not anxious. To march south brings good fortune."},
-  {"role":"commentary","kind":"general","original":"氣聚而上升。如木之升于地。元亨可知也。巽順非果於有為者。故勸以用見大人勿恤。萬物齊乎巽。而相見乎離。故南征則吉。欲其嚮明以行志也。","text":"When the breath has gathered it rises upward, as a tree rises out of the earth; that there is “great success” may be known from this. Compliance and docility are not the qualities of one who is decisive in taking action, and hence he is exhorted “by this to see the great man; be not anxious.” The myriad things are set in order in Sun (the Wind trigram) and see one another in Li (the Fire trigram, of the south); hence “to march south brings good fortune.” The wish is that he turn toward the light and so carry out his will."},
-  {"role":"commentary","kind":"tuan","original":"彖曰。柔以時升。巽而順。剛中而應。是以大亨。用見大人勿恤。有慶也。南征吉。志行也。","text":"The Tuan says: The weak ascends in accordance with the time. Compliant and docile; the strong is central and finds response — and therefore there is great success. “By this one sees the great man; be not anxious” — there is cause for celebration. “To march south brings good fortune” — his will is carried out."}
+  {
+    "role": "judgment",
+    "original": "升\n升：元亨。用見大人，勿恤；南征吉。\n氣聚而上升，如木之升于地，「元亨」可知也。「巽」順非果于有為者，故勸以「用見大人，勿恤」。萬物齊乎「巽」，而相見乎「離」，故南征則吉，欲其嚮明以行志也。",
+    "text": "SHÊNG (Advancing Upward)\n\nShêng: Great progress and success. It is of use herein to see the great man; do not be anxious. Advance to the south brings good fortune.\n\nWhen the vital force gathers and rises upward, like a tree ascending out of the earth, that there is \"great success\" can be known. Sun (the trigram of wind and wood), being compliant, is not one who is resolute in taking action; hence the exhortation, \"it is of use herein to see the great man; do not be anxious.\" The myriad things are set in order in Sun, and they see one another in Li (the trigram of fire and brightness); hence to advance southward is auspicious — the wish being that one face the brightness and thereby carry out one's aim."
+  },
+  {
+    "role": "commentary",
+    "kind": "tuan",
+    "original": "〈彖〉曰：柔以時升，巽而順，剛中而應，是以大亨；用見大人，勿恤，有慶也；南征吉，志行也。\n「巽」木本柔，故必以時而升。木之升固必藉土，土亦以生木為功。今九二剛中而應六五，蓋不惟木之志，亦是土之志也。",
+    "text": "The Tuan says: The weak ascends in accordance with the time. Docile and compliant; the strong holds the center and finds response — hence great success. \"It is of use herein to see the great man; do not be anxious\" — there will be occasion for congratulation. \"Advance to the south brings good fortune\" — the aim is carried out.\n\nThe wood of Sun is by nature soft, and therefore it must ascend in accordance with the time. The ascent of a tree certainly depends upon the soil, and the soil in turn takes the growing of trees as its own achievement. Here the nine in the second place is strong and central and responds to the six in the fifth; thus this is not only the aim of the wood, it is likewise the aim of the soil."
+  },
+  {
+    "role": "image",
+    "original": "〈象〉曰：地中生木，升；君子以順德，積小以高大。\n道體本無大小，而君子之積德也，順而致之，必由小以高大，譬如合抱之木始于微芒，但不可戕伐，亦不可助長耳。",
+    "text": "The Image says: Within the earth wood grows: Shêng. The superior man accordingly complies with virtue, accumulating the small so as to become high and great.\n\nThe substance of the Way is fundamentally neither great nor small; yet in the superior man's accumulation of virtue, complying with it and so bringing it to fulfillment, he must proceed from the small in order to become high and great — just as a tree that takes both arms to encircle begins from a tiny sprout. Only, one may not hack it down; neither may one \"help it grow\" by pulling at it."
+  },
+  {
+    "role": "line",
+    "line": 1,
+    "original": "初六：允升，大吉。〈象〉曰：允升大吉，上合志也。\n為「巽」之主，上與二陽合志，故信能升而大吉也。",
+    "text": "Six at the beginning: Trusted ascent; great good fortune. The Image says: \"Trusted ascent, great good fortune\" — it accords in aim with those above.\n\nBeing the ruling line of Sun, and joining in aim above with the two yang lines, it is trusted, is able to ascend, and hence there is great good fortune."
+  },
+  {
+    "role": "line",
+    "line": 2,
+    "original": "九二：孚，乃利用禴，無咎。〈象〉曰：九二之孚，有喜也。\n「升」九二之求孚于六五，以各不得其正，非如「萃」六二之孚于九五也。但「萃」之六二，以兩鄰同質而不同志，故中雖未變，而須引吉。今「升」之九二，以兩鄰異質而志相合，故不惟「無咎」，而且「有喜」。",
+    "text": "Nine in the second place: Sincerity; then it is advantageous to employ the yo sacrifice (the plain offering of summer); there will be no blame. The Image says: The sincerity of the nine in the second place — there is joy.\n\nIn Shêng, the nine in the second seeks sincerity with the six in the fifth; but since neither of them occupies its correct place, this is not like the six in the second of Ts'ui (hexagram 45, Gathering Together) being sincere toward the nine in the fifth. In Ts'ui, the six in the second has on both sides neighbors of the same substance but not of the same aim; hence although its centrality is unaltered, it must be drawn forth in order to have good fortune. Here in Shêng, the nine in the second has on both sides neighbors of a different substance whose aims agree with its own; hence not only is there \"no blame,\" there is also \"joy.\""
+  },
+  {
+    "role": "line",
+    "line": 3,
+    "original": "九三：升虛邑。〈象〉曰：升虛邑，無所疑也。\n以堅剛之木，上升于柔順之土，何疑阻哉？",
+    "text": "Nine in the third place: He ascends into an empty city. The Image says: \"He ascends into an empty city\" — there is nothing about which to doubt.\n\nWith hard and firm wood ascending upward through soft and compliant soil, what doubt or obstruction could there be?"
+  },
+  {
+    "role": "line",
+    "line": 4,
+    "original": "六四：王用亨于岐山，吉，無咎。〈象〉曰：王用亨于岐山，順事也。\n「巽」之升也為木；「坤」之升也為山；而人之升也為亨。于天地山川鬼神，其事不同，其所以為順一也。方木之升于地，人但以為木剋土耳，不知木升即是地升，以離地四微，別無木四微故。如太王之去豳而邑于岐，人但以為王棄豳耳，不知邑岐即是邑豳，以非捨豳人而別撫岐人故。",
+    "text": "Six in the fourth place: The king makes his offering upon Mount Ch'i; good fortune; there will be no blame. The Image says: \"The king makes his offering upon Mount Ch'i\" — it is an affair of compliance.\n\nThe ascending of Sun takes the form of wood; the ascending of K'un (the trigram of earth) takes the form of a mountain; and the ascending of man takes the form of sacrificial offering. Toward heaven and earth, mountains and streams, ghosts and spirits, the affairs differ, but that whereby they are compliance is one and the same. When wood is ascending out of the earth, men merely take it that wood overcomes earth; they do not know that the ascending of the wood is precisely the ascending of the earth — because apart from earth's four subtle qualities (form, odor, flavor, and tangibility, the subtle constituents of matter) there are no separate four subtle qualities belonging to wood. So too when King T'ai left Pin and made his city at Ch'i, men merely took it that the king had abandoned Pin; they did not know that making a city at Ch'i was precisely making a city at Pin — because he did not cast off the people of Pin and go elsewhere to cherish the people of Ch'i."
+  },
+  {
+    "role": "line",
+    "line": 5,
+    "original": "六五：貞吉，升階。〈象〉曰：貞吉升階，大得志也。\n朝有君子，則聖王之志得，猶地有喬木則成園苑，故地未有不以升木為志者也。九二剛中而五應之，此明與以可升之道，猶聖王之設階以升君子，但恐其以陰居陽，不能鑒九二之孚，故特以「貞」誡之，欲其貞于九二也。",
+    "text": "Six in the fifth place: Correct persistence brings good fortune; he ascends the steps. The Image says: \"Correct persistence brings good fortune, he ascends the steps\" — he greatly attains his aim.\n\nWhen there are superior men at court, then the sage king's aim is attained, just as when the earth has tall trees it becomes a garden park; hence there has never been earth that did not take the raising up of trees as its aim. The nine in the second is strong and central, and the fifth responds to it: this is openly to grant it a way by which it may ascend, just as the sage king sets out steps by which superior men may ascend. Only, there is the fear that, being a yin line resting in a yang position, it may not be able to discern the sincerity of the nine in the second; hence it is specially admonished with \"correctness\" — the wish being that it be correct toward the nine in the second."
+  },
+  {
+    "role": "line",
+    "line": 6,
+    "original": "上六：冥升，利于不息之貞。〈象〉曰：冥升在上，消不富也。\n升至于冥，可以息矣！而有「不息之貞」，則宜冥而益升，此所謂天爵也。修其天爵，則匹夫不為貧賤，而不富可消矣。",
+    "text": "Six at the top: Ascending in darkness; it is advantageous to have the correctness that does not cease. The Image says: Ascending in darkness at the top — what is not rich is dissolved away.\n\nWhen ascent has reached darkness, one might well cease. Yet there is \"the correctness that does not cease\" — then it is fitting that in darkness one ascend all the more. This is what is called the nobility conferred by Heaven. Cultivate that nobility conferred by Heaven, and then even a common man is not poor and mean, and \"not being rich\" is dissolved away."
+  }
 ]}

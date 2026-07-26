@@ -1,45 +1,54 @@
-{
- "kw": 49,
- "passages": [
+{"kw": 49, "passages": [
   {
-   "role": "judgment",
-   "original": "革。已日乃孚。元亨利貞。悔亡。\n夫邑改而井不改者。言其處也。井舊。則無禽而泥。可弗革乎。學者以變化氣質為先。猶火之鍛金也。方其煆也。金必苦之。既煆成器。而後信火之功也。此革之道。即乾坤之道。大亨以正者也。未信故有悔。已孚則悔亡矣。",
-   "text": "REVOLUTION (Ge). On the day it is accomplished, then there is confidence. Supreme success; advantage in firm correctness. Regret vanishes.\n\nThat the town changes while the well does not change speaks of the well’s place. But when a well grows old, so that there is no game at it and it turns to mud, can it not be made over? For the student, transforming his temperament comes first. It is like fire smelting metal: while it is being smelted the metal must suffer it, but once smelted into a vessel it then trusts the merit of the fire. This Way of Revolution is just the Way of THE CREATIVE (Qian) and THE RECEPTIVE (Kun): great success through correctness. Before there is trust there is regret; once there is confidence, regret vanishes."
+    "role": "judgment",
+    "original": "革\n革：已日乃孚，元亨利貞，悔亡。\n夫邑改而井不改者，言其處也。井舊則無禽而泥，可弗革乎？學者以變化氣質為先，猶火之煆金也。方其煆也，金必苦之，既煆成器，而後信火之功也。此「革」之道，即「乾」「坤」之道，大亨以正者也。未信故有悔，已孚則「悔亡」矣。",
+    "text": "KO (Revolution, Change)\n\nKo: On the day it is accomplished, then there is confidence. Great progress and success; advantage in firm correctness. Occasion for repentance disappears.\n\nThat the town may be changed while the well is not changed speaks of the well's place. But when a well grows old, so that no creatures come to it and it turns to mud, can it not be made over? For the student, the transforming of his temperament comes first; it is like fire smelting metal. While it is being smelted, the metal is bound to find it bitter; but once it has been smelted into a vessel, only then does it trust the merit of the fire. This Way of Ko is precisely the Way of Ch'ien (hexagram 1, The Creative) and K'un (hexagram 2, The Receptive): great success through correctness. Before there is trust, there is occasion for repentance; once there is confidence, then \"occasion for repentance disappears.\""
   },
   {
-   "role": "commentary",
-   "kind": "tuan",
-   "original": "彖曰。革。水火相息。二女同居。其志不相得。曰革。已日乃孚。革而信之。文明以說。大亨以正。革而當。其悔乃亡。天地革而四時成。湯武革命。順乎天而應乎人。革之時大矣哉。\n革而信之。明未革則人不信也。革而當。乃使人信。其悔乃亡。明不當則悔不亡也。須如天地之革時。湯武之革命。方可取信于人耳。革何容易。",
-   "text": "The Tuan says: REVOLUTION — water and fire quench each other; two daughters dwell together but their wills do not agree: this is called Revolution. “On the day it is accomplished, then there is confidence” — one makes the change and people trust it. Cultured brilliance joined with joyousness; great success through correctness. When the change is fitting, the regret then vanishes. Heaven and earth revolve and the four seasons are completed. Tang and Wu changed the mandate, according with Heaven and answering to men. Great indeed is the time of Revolution!\n\n“One makes the change and people trust it” makes clear that until the change is made people do not trust. “When the change is fitting” it makes people trust, and the regret then vanishes — which makes clear that if it is not fitting the regret does not vanish. One must be like heaven and earth changing the seasons, like Tang and Wu changing the mandate; only so can one win people’s trust. How could revolution ever be easy?"
+    "role": "commentary",
+    "kind": "tuan",
+    "original": "〈彖〉曰：革，水火相息。二女同居，其志不相得曰革。已日乃孚，革而信之；文明以說，大亨以正；革而當，其悔乃亡。天地革而四時成，湯武革命，順乎天而應乎人。革之時大矣哉！\n「革而信之」，明未革則人不信也；「革而當」，乃使人信，其悔乃亡，明不當則悔不亡也。須如天地之革時、湯武之革命，方可取信于人耳。革何容易？",
+    "text": "The Tuan says: In Ko, water and fire quench each other. Two daughters dwell together, but their aims are not attained with one another: this is called Ko. \"On the day it is accomplished, then there is confidence\" — one makes the change and thereby is trusted. Cultured brightness joined with joyousness; great success through correctness. When the change is fitting, then the occasion for repentance disappears. Heaven and earth undergo change and the four seasons are completed; T'ang and Wu changed the mandate, complying with Heaven and responding to men. Great indeed is the time of Ko!\n\n\"One makes the change and thereby is trusted\" makes clear that before the change is made people do not trust. \"When the change is fitting\" — only then does it make people trust, and only then does the occasion for repentance disappear; this makes clear that if it is not fitting, repentance does not disappear. One must be like heaven and earth changing the seasons, like T'ang and Wu changing the mandate, before one can win the trust of men. How could revolution be easy?"
   },
   {
-   "role": "image",
-   "original": "象曰。澤中有火。革。君子以治曆明時。\n時無實法。依于色心分位假立。心無形像。依色表見。色有共相及不共相。共相之在上者為日月星（宿百+西@人）。因日月星（宿百+西@人）周行於天。據其所歷之度。以明春夏秋冬之時。春則萬物皆春。乃至冬則萬物皆冬。故知時惟心現。無在而無所不在。猶如火性無我。亦無在而無所不在。雖澤中亦自有之。彼大海中火光常起。即其驗也。",
-   "text": "The Image says: Fire within the lake — REVOLUTION. The noble one accordingly regulates the calendar and makes the seasons clear.\n\nTime has no real dharma of its own; it is provisionally posited (假立, established by convention only) in dependence on the positional divisions of form and mind. Mind has no shape or image; it is displayed by means of form. Form has common characteristics (共相) and uncommon characteristics (不共相). Among the common characteristics, those on high are sun, moon, stars and constellations. Because sun, moon, stars and constellations circuit through the heavens, one relies on the degrees they traverse to make clear the seasons of spring, summer, autumn and winter. In spring the ten thousand things are all spring; and so on down to winter, when the ten thousand things are all winter. So one knows that time is only the manifestation of mind (惟心現): it is nowhere, and yet there is nowhere it is not. It is like the nature of fire, which has no self and is likewise nowhere and yet nowhere absent — even within the lake it is present of itself. Fire-light constantly arises in the midst of the great ocean; that is the proof of it."
+    "role": "image",
+    "original": "〈象〉曰：澤中有火，革。君子以治曆明時。\n時無實法，依于色心分位假立；心無形像，依色表見。色有共相及不共相，共相之在上者為日月星宿，因日月星宿周行于天，據其所歷之度，以明春夏秋冬之時。春則萬物皆春，乃至冬則萬物皆冬。故知時惟心現，無在而無所不在；猶如火性無我，亦無在而無所不在。雖澤中亦自有之，彼大海中火光常起，即其驗也。",
+    "text": "The Image says: Within the marsh there is fire: Ko. The superior man accordingly regulates the calendar and makes the seasons clear.\n\nTime has no real dharma of its own; it is provisionally established (chia-li, posited by convention only) in dependence upon the positional divisions of form and mind (rūpa and citta, matter and consciousness). Mind has no shape or image; it is displayed by means of form. Form has common characteristics (sāmānya-lakṣaṇa, the marks shared in common) and uncommon characteristics (the marks proper to each thing alone). Among the common characteristics, those on high are the sun, the moon, the stars and the lunar mansions; because sun, moon, stars and mansions circuit through the heavens, one relies upon the degrees they traverse in order to make clear the seasons of spring, summer, autumn and winter. In spring the myriad things are all spring; and so on down to winter, when the myriad things are all winter. Hence we know that time is only the manifestation of mind: it is nowhere present, and yet there is nowhere it is not present. It is like the nature of fire, which has no self and is likewise nowhere present and yet nowhere absent. Even within the marsh it is there of itself: that fire-light constantly arises in the midst of the great ocean is the proof of it."
   },
   {
-   "role": "line",
-   "line": 1,
-   "original": "初九。鞏用黃牛之革。象曰。革用黃牛。不可以有為也。\n離為能革。兌為所革。而初九居下。上無應與。此不可以有為者也。但用黃牛之革以自鞏固可耳。",
-   "text": "Nine at the beginning: He is bound with the hide of a yellow ox. The Image says: “Bound with the hide of a yellow ox” — one may not act.\n\nLi (fire) is that which does the revolutionizing (能革, the active agent); Dui (lake) is that which is revolutionized (所革, the object). But the nine at the beginning dwells below and has no answering partner above; this is one who may not act. He can only use the hide of the yellow ox to make himself firm and secure."
+    "role": "line",
+    "line": 1,
+    "original": "初九：鞏用黃牛之革。〈象〉曰：革用黃牛，不可以有為也。\n「離」為能革，「兌」為所革，而初九居下，上無應與，此不可以有為者也。但用「黃牛之革」以自鞏固可耳。",
+    "text": "Nine at the beginning: He is bound with the hide of a yellow ox. The Image says: \"Bound with the hide of a yellow ox\" — one may not take action.\n\nLi (fire) is that which does the revolutionizing (the active agent); Tui (marsh) is that which is revolutionized (the object acted upon). But the nine at the beginning dwells below and has no correspondent above; this is one who may not take action. He may only use \"the hide of a yellow ox\" to bind and make himself firm — that is all."
   },
   {
-   "role": "line",
-   "line": 2,
-   "original": "六二。已日乃革之。征吉無咎。象曰。已日革之。行有嘉也。\n陰柔中正。為離之主。得革物之全能者也。革必已日乃孚。而上應九五。是其嘉配。故征吉而無咎。",
-   "text": "Six in the second place: On the day it is accomplished, then revolutionize it. To set forth brings good fortune, no blame. The Image says: “On the day it is accomplished, revolutionize it” — in going there is blessing.\n\nYin and yielding, central and correct, and the ruling line of Li: one who possesses the full capacity for revolutionizing things. Revolution must wait for the day of accomplishment before there is confidence; and above, it answers to the nine in the fifth place, which is its blessed mate. Hence to set forth brings good fortune and no blame."
+    "role": "line",
+    "line": 2,
+    "original": "六二：己日乃革之，征吉，無咎。〈象〉曰：己日革之，行有嘉也。\n陰柔中正，為「離」之主，得革物之全能者也。革必己日乃孚，而上應九五，是其嘉配，故「征吉」而「無咎」。",
+    "text": "Six in the second place: On the chi day, then revolutionize it. To advance brings good fortune; there will be no blame. The Image says: \"On the chi day revolutionize it\" — in going forward there is what is excellent.\n\nYin and yielding, central and correct, it is the ruling line of Li, one who possesses the full capacity for revolutionizing things. Revolution must wait for the chi day before there is confidence; and above it responds to the nine in the fifth place, which is its excellent mate. Hence \"to advance brings good fortune\" and \"there will be no blame.\""
   },
   {
-   "role": "line",
-   "line": 3,
-   "original": "九三。征凶貞厲。革言三就。有孚。象曰。革言三就。又何之矣。\n過剛不中。而應上六。上六陰柔得正。乃君子而如文豹者也。何容更以剛燥革之。征則必凶。雖得其貞。亦仍危厲。但可自革以相順從。其言至于三就。庶亦可以取信也。",
-   "text": "Nine in the third place: To set forth brings misfortune; firm correctness brings danger. When the talk of revolution has gone round three times, there is confidence. The Image says: “The talk of revolution three times settled” — where else should one go?\n\nExcessively firm and not central, yet answering to the six at the top. The six at the top is yin, yielding and correct — a noble one, like the patterned leopard. How should one presume to revolutionize such a one further by firmness and impatience? To set forth must bring misfortune; and even if he keeps his correctness he still remains in peril. He can only revolutionize himself, so as to accord with and follow along. When his words have gone round to a third settlement, he may perhaps win trust."
+    "role": "line",
+    "line": 3,
+    "original": "九三：征凶，貞厲。革言三就，有孚。〈象〉曰：革言三就，又何之矣！\n過剛不中而應上六，上六陰柔得正，乃君子而如「文豹」者也，何容更以剛燥革之？征則必凶，雖得其貞，亦仍危厲，但可自革以相順從。其言至于「三就」，庶亦可以取信也。",
+    "text": "Nine in the third place: To advance brings misfortune; though firmly correct, there is peril. When the talk of revolution has come round three times, there is confidence. The Image says: \"When the talk of revolution has come round three times\" — where else should one go!\n\nExcessively firm and not central, it responds to the six at the top. That six at the top is yin and yielding and holds correctness — a superior man, and one like the \"patterned leopard.\" How should one presume to revolutionize such a one further by hardness and impetuosity? To advance is sure to bring misfortune; and even if he keeps his correctness, he still remains in danger and peril. He may only revolutionize himself so as to accord with and follow along. When his talk has come round to \"three settlements,\" then perhaps he may win trust."
   },
   {
-   "role": "line",
-   "line": 4,
-   "original": "九四。悔亡。有孚改命吉。象曰。改命之吉。信志也。",
-   "text": "Nine in the fourth place: Regret vanishes. There is confidence; changing the mandate brings good fortune. The Image says: The good fortune of changing the mandate — the will is trusted."
+    "role": "line",
+    "line": 4,
+    "original": "九四：悔亡，有孚；改命，吉。〈象〉曰：改命之吉，信志也。\n兌金之質，本待煆以成器，而九四無應于下，則無肯成我者，悔可知也。但剛而不過，又附近于「離」體之上，其志可信，故「悔亡」而「有孚」，可以改其所秉之定命，而日進于自利利他之域矣。",
+    "text": "Nine in the fourth place: Occasion for repentance disappears; there is confidence. He changes the mandate; good fortune. The Image says: The good fortune of changing the mandate — his aim is trusted.\n\nThe substance of Tui is metal, which by nature waits to be smelted in order to become a vessel; yet the nine in the fourth has no correspondent below, so there is no one willing to bring me to completion — that there is occasion for repentance can be known. But it is firm without being excessive, and moreover it adjoins and lies close above the body of Li, so that its aim is trustworthy. Hence \"occasion for repentance disappears\" and \"there is confidence,\" and it is able to change the fixed destiny it has received and advance day by day into the realm of benefiting oneself and benefiting others (svārtha and parārtha, the bodhisattva's twofold benefit)."
+  },
+  {
+    "role": "line",
+    "line": 5,
+    "original": "九五：大人虎變，未占有孚。〈象〉曰：大人虎變，其文炳也。\n以陽剛中正之大人，又得六二陰柔中正之應以輔助之，故如虎之神變，炳乎有文，不待占而足以取信于天下也。",
+    "text": "Nine in the fifth place: The great man changes as a tiger does; even before the divination there is confidence. The Image says: \"The great man changes as a tiger does\" — his markings are brilliant.\n\nBeing a great man who is yang, firm, central and correct, and gaining moreover the response of the six in the second place — yin, yielding, central and correct — to assist and support him, he is therefore like the numinous transformation of the tiger, brilliant with markings; and without waiting for divination he is able to win the trust of all under heaven."
+  },
+  {
+    "role": "line",
+    "line": 6,
+    "original": "上六：君子豹變，小人革面，征凶，居貞吉。〈象〉曰：君子豹變，其文蔚也；小人革面，順以從君也。\n豹亦生而有文者也，但待時而變現耳！九三剛燥小人，既見其變，亦「革言三就」以相順從，然僅革面未始革心，君子正不必深求也。若欲令心革而往征之，未免得凶，惟居貞以默化之則吉。",
+    "text": "Six at the top: The superior man changes as a leopard does; the small man revolutionizes his face. To advance brings misfortune; to abide in correctness brings good fortune. The Image says: \"The superior man changes as a leopard does\" — his markings are luxuriant. \"The small man revolutionizes his face\" — he complies and thereby follows his ruler.\n\nThe leopard too is born already possessing its markings; it only waits for the time to manifest them in transformation. The nine in the third, a hard and impetuous small man, having seen this transformation, likewise has \"the talk of revolution come round three times\" and accords with and follows along. Yet he revolutionizes only his face and has not yet begun to revolutionize his heart, and the superior man precisely need not press him deeply. If one wished to make his heart be revolutionized and went forth to attack him, one could not escape obtaining misfortune; only by abiding in correctness and transforming him in silence is there good fortune."
   }
- ]
-}
+]}

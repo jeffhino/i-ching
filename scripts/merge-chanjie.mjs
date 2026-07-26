@@ -42,7 +42,20 @@ for (const f of files.sort((a, b) => parseInt(a) - parseInt(b))) {
     continue
   }
   if (doc.kw !== kw) problems.push(`${f}: declares kw ${doc.kw}`)
-  const passages = (doc.passages ?? []).map((p) => ({
+  // Two source files (57, 58) open with material belonging to other
+  // hexagrams — our segmenter matched 巽木本柔 and 兌金之質 on their leading
+  // character even though they discuss hexagrams 46 and 49. The translators
+  // flagged that material rather than silently absorbing it, so drop it here;
+  // 46 and 49 are re-sourced from the complete edition anyway.
+  const stray = (p) => /^\[The source file opens with material belonging to/.test(p.text ?? '')
+  const kept = (doc.passages ?? []).filter((p) => {
+    if (stray(p)) {
+      problems.push(`hexagram ${kw}: dropped a passage belonging to another hexagram`)
+      return false
+    }
+    return true
+  })
+  const passages = kept.map((p) => ({
     role: p.role,
     ...(p.line ? { line: p.line } : {}),
     ...(p.kind ? { kind: p.kind } : {}),
