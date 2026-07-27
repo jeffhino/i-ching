@@ -2,10 +2,13 @@
 import { HEXAGRAMS, BY_KW } from '../src/data/hexagrams'
 import { inverse, complement, nuclear, yangCount } from '../src/data/relations'
 import { SOVEREIGN, HOUSES, houseOf, analyzeLine, rulingLines, structureOf, MOON_PHASES, LUMINARIES } from '../src/data/structure'
-import { focusLayout, METRICS } from '../src/three/focusLayout'
+import { focusLayout, METRICS, frameFor, CHROME, CARD, FIG, type Frame } from '../src/three/focusLayout'
+import { readFileSync } from 'node:fs'
 
 let failures = 0
+let ran = 0
 function check(name: string, ok: boolean) {
+  ran++
   if (!ok) {
     failures++
     console.error(`FAIL ${name}`)
@@ -128,6 +131,27 @@ check('six phases plus two luminaries account for all eight trigrams', MOON_PHAS
 const ALL = { change: true, inverse: true, complement: true, nuclear: true }
 const CHANGE_ONLY = { change: true, inverse: false, complement: false, nuclear: false }
 
+/** the frame the app would fit the arrangement into, for a window of this size */
+const view = (width: number, height: number, panelOpen = false): Frame =>
+  frameFor({ width, height, fov: 42, distance: 12.6, panelOpen })
+
+/*
+ * The shapes the arrangement actually has to survive. The relations view was
+ * once fitted to hand-measured constants that only described a 16:10 window,
+ * so everything else silently overflowed or sat in a third of the space.
+ */
+const VIEWS: [string, Frame][] = [
+  ['1440x900', view(1440, 900)],
+  ['1280x800', view(1280, 800)],
+  ['1920x1080', view(1920, 1080)],
+  ['2560x1080 ultrawide', view(2560, 1080)],
+  ['1024x768', view(1024, 768)],
+  ['1180x820 tablet', view(1180, 820)],
+  ['820x1180 portrait', view(820, 1180)],
+  ['390x844 phone', view(390, 844)],
+  ['1440x900 + panel', view(1440, 900, true)],
+]
+
 for (const [name, filters] of [['all filters', ALL], ['change only', CHANGE_ONLY]] as const) {
   // 41 Decrease: distinct inverse, complement and nuclear, so every band appears
   const L = focusLayout(BY_KW[41].value, filters)
@@ -152,7 +176,7 @@ for (const [name, filters] of [['all filters', ALL], ['change only', CHANGE_ONLY
     // the two gaps should be of comparable order, not lopsided
     check(`${name}: ${r.key} the two gaps are not lopsided`, headGap / ruleGap < 3 && ruleGap / headGap < 3)
     // rules run the full measure, from one margin
-    check(`${name}: ${r.key} rule spans the measure`, r.ruleTo.x - r.ruleFrom.x > cell * 3)
+    check(`${name}: ${r.key} rule spans the measure`, Math.abs(r.ruleTo.x - r.ruleFrom.x - L.measure) < 1e-9)
   }
   // every register hangs from the same left margin
   const margins = new Set(L.registers.map((r) => r.at.x.toFixed(4)))
@@ -164,14 +188,112 @@ for (const [name, filters] of [['all filters', ALL], ['change only', CHANGE_ONLY
   }
 }
 
+/* ---------------------------------------------------------- responsiveness --- */
+
+const EPS = 1e-6
+
+/*
+ * Whatever shape the window is, the arrangement is fitted inside the space the
+ * chrome leaves and nothing hangs outside it. Every one of these overflowed
+ * when the frame was a pair of hand-measured constants.
+ */
+for (const [vname, frame] of VIEWS) {
+  const L = focusLayout(BY_KW[41].value, ALL, frame)
+  const left = frame.cx - frame.w / 2
+  const right = frame.cx + frame.w / 2
+  const top = frame.cy + frame.h / 2
+  const bottom = frame.cy - frame.h / 2
+
+  check(`${vname}: every relation is seated`, L.seats.length === 9)
+
+  // a seat occupies its cell across, and its glyph plus caption down
+  const seated = L.seats.every(
+    (s) =>
+      s.pos.x - L.cell / 2 >= left - EPS &&
+      s.pos.x + L.cell / 2 <= right + EPS &&
+      s.pos.y + (L.cell * METRICS.GLYPH_H) / 2 <= top + EPS &&
+      s.pos.y - ((L.cell * METRICS.GLYPH_H) / 2 + L.labelH) >= bottom - EPS,
+  )
+  check(`${vname}: no relation cell overflows the frame`, seated)
+
+  const headed = L.registers.every(
+    (r) => r.at.y <= top + EPS && r.ruleFrom.x >= left - EPS && r.ruleTo.x <= right + EPS,
+  )
+  check(`${vname}: headings and rules stay inside the frame`, headed)
+
+  const halfW = (L.cardScale * CARD.w) / 2
+  const halfH = (L.cardScale * CARD.h) / 2
+  check(
+    `${vname}: the focus hexagram stays inside the frame`,
+    L.cardAt.x - halfW >= left - EPS &&
+      L.cardAt.x + halfW <= right + EPS &&
+      L.cardAt.y - halfH >= bottom - EPS &&
+      L.cardAt.y + halfH <= top + EPS,
+  )
+
+  // and never sits on top of what it is being compared against
+  const gridLeft = Math.min(...L.seats.map((s) => s.pos.x)) - L.cell / 2
+  const gridTop = Math.max(...L.registers.map((r) => r.at.y))
+  check(
+    `${vname}: the card clears the arrangement`,
+    L.stacked ? L.cardAt.y - halfH >= gridTop - EPS : L.cardAt.x + halfW <= gridLeft + EPS,
+  )
+
+  // a hexagram is a compact glyph: it is drawn to its cell, never past it
+  check(`${vname}: the glyph is no wider than its cell`, L.glyphScale * FIG.width <= L.cell + EPS)
+  check(`${vname}: registers share one left margin`, new Set(L.registers.map((r) => r.at.x.toFixed(6))).size === 1)
+}
+
+// the arrangement takes the room it is given, rather than a fixed size
+{
+  const small = focusLayout(BY_KW[41].value, ALL, view(1280, 800))
+  const large = focusLayout(BY_KW[41].value, ALL, view(2560, 1600))
+  check('a larger window draws larger glyphs', large.cell > small.cell)
+}
+
 // opening the study panel narrows the frame: the arrangement fits beside it
 {
-  const wide = focusLayout(BY_KW[41].value, ALL, false)
-  const narrow = focusLayout(BY_KW[41].value, ALL, true)
-  const right = (l: typeof wide) => Math.max(...l.seats.map((s) => s.pos.x)) + (l.cell * 0.5)
-  check('the panel narrows the arrangement', right(narrow) < right(wide))
+  const wide = focusLayout(BY_KW[41].value, ALL, view(1440, 900))
+  const narrow = focusLayout(BY_KW[41].value, ALL, view(1440, 900, true))
+  const rightOf = (l: typeof wide) => Math.max(...l.seats.map((s) => s.pos.x)) + l.cell * 0.5
+  check('the panel narrows the arrangement', rightOf(narrow) < rightOf(wide))
   check('the narrowed arrangement still seats everything', narrow.seats.length === wide.seats.length)
-  check('cells shrink rather than overflow', narrow.cell < wide.cell)
+  check('the arrangement is set to a narrower measure', narrow.measure < wide.measure)
+  // it reflows rather than shrinking: six across become two rows of three, and
+  // the glyphs are no smaller for it
+  check('the change run wraps instead of being squeezed', narrow.cols < wide.cols)
+  check('reflowing does not cost glyph size', narrow.cell >= wide.cell)
+}
+
+/*
+ * The orientation is chosen by which one reads larger, not by a breakpoint, so
+ * these assert the outcome rather than the rule: a landscape window has room
+ * to stand the card beside the relations, a phone does not.
+ */
+{
+  const desktop = focusLayout(BY_KW[41].value, ALL, view(1440, 900))
+  const phone = focusLayout(BY_KW[41].value, ALL, view(390, 844))
+  check('a landscape window stands the card beside the relations', !desktop.stacked)
+  check('a landscape window keeps the six changes on one row', desktop.cols === 6)
+  check('a phone stands the card above the relations', phone.stacked)
+  check('a phone wraps the change run rather than shrinking it away', phone.cols < 6)
+  check('wrapping is even — no run breaks to a single trailing seat', phone.cols !== 5)
+}
+
+// the layout's idea of the chrome has to match the chrome the CSS actually draws
+{
+  const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
+  const block = (sel: string) => css.match(new RegExp(`\\${sel}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+  const px = (b: string, prop: string) =>
+    Number(b.match(new RegExp(`(?:^|;|\\{)\\s*${prop}\\s*:\\s*([\\d.]+)px`, 'm'))?.[1] ?? NaN)
+  const rail = block('.rail')
+  const panel = block('.study-panel')
+  const sheet = panel.match(/width\s*:\s*min\(\s*([\d.]+)px\s*,\s*([\d.]+)vw/)
+  check('CHROME.rail matches .rail width', px(rail, 'width') === CHROME.rail)
+  check('CHROME.topBar matches .rail top', px(rail, 'top') === CHROME.topBar)
+  check('CHROME.infoStrip matches .rail bottom', px(rail, 'bottom') === CHROME.infoStrip)
+  check('CHROME.panelMax matches .study-panel width', Number(sheet?.[1]) === CHROME.panelMax)
+  check('CHROME.panelVw matches .study-panel width', Number(sheet?.[2]) / 100 === CHROME.panelVw)
 }
 
 // a relation resolving to the hexagram itself takes no seat: hexagram 2 is its
@@ -182,8 +304,8 @@ check('change still seats all six', kun.seats.filter((s) => s.key === 'change').
 
 if (failures === 0)
   console.log(
-    'all invariants hold — 64 hexagrams, King Wen pairing, relations, nuclear attractors,\n' +
-      '  tiers, sovereign cycle, najia moon phases, eight houses, line analysis,\n' +
-      '  relations-view band geometry',
+    `all ${ran} invariants hold — 64 hexagrams, King Wen pairing, relations, nuclear\n` +
+      '  attractors, tiers, sovereign cycle, najia moon phases, eight houses, line\n' +
+      '  analysis, relations-view band geometry, and the fit across nine window shapes',
   )
 process.exit(failures ? 1 : 0)

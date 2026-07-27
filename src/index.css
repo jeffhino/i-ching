@@ -286,6 +286,13 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 1px;
+  /*
+   * Anchored by its top edge, not its middle. Centring it meant a label that
+   * wrapped to an extra line — "The Household" under NUCLEAR — grew upward as
+   * well as down and rode into the figure above it. Growing downward only, it
+   * runs into the gap below the band, which is air.
+   */
+  transform: translateX(-50%);
   /* the name wraps within its cell rather than running into its neighbour */
   max-width: 9.5em;
   text-align: center;

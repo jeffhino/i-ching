@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html, Line, OrbitControls } from '@react-three/drei'
@@ -10,7 +10,7 @@ import { yangCount, inverse, complement, nuclear } from '../data/relations'
 import { useApp, useTokens } from '../store'
 import { buildGlyphTextures, buildHaloTexture } from './glyphs'
 import { HexFigure3D } from './HexFigure3D'
-import { focusLayout, exileFor } from './focusLayout'
+import { focusLayout, exileFor, frameFor, CARD, CHROME } from './focusLayout'
 import { phys, body } from './physics'
 
 const REDUCED =
@@ -21,6 +21,14 @@ const REDUCED =
 
 const TIER_RADIUS = [0, 3.7, 5.7, 6.5, 5.7, 3.7, 0]
 const TIER_HEIGHT = 2.6
+
+/**
+ * Where the camera settles in the relations view. Its distance is what turns
+ * the window's pixels into world units, so the layout needs it long before the
+ * camera rig does.
+ */
+const FOCUS_EYE = new THREE.Vector3(0, 0, 12.6)
+const FOCUS_TARGET = new THREE.Vector3(0, 0, 0)
 
 export const POSITIONS: THREE.Vector3[] = (() => {
   const tiers: number[][] = [[], [], [], [], [], [], []]
@@ -44,15 +52,73 @@ export const POSITIONS: THREE.Vector3[] = (() => {
 /** Live node positions: layout anchor + spring offset, written each frame */
 export const LIVE_POS: THREE.Vector3[] = POSITIONS.map((p) => p.clone())
 
+/**
+ * How much room the chrome actually takes, measured rather than assumed. The
+ * bars reflow when the window narrows — the info strip wraps to two rows around
+ * 820px — so the constants that describe them at a comfortable size stop being
+ * true exactly when space is tightest, and the last row of captions ends up
+ * underneath the strip.
+ */
+function useChromeInsets() {
+  const [insets, setInsets] = useState<{ top: number; bottom: number; left: number }>()
+  useEffect(() => {
+    const read = () => {
+      const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect()
+      const top = box('.topbar')
+      const strip = box('.infostrip')
+      const rail = box('.rail')
+      setInsets({
+        top: top?.height ?? CHROME.topBar,
+        bottom: strip?.height ?? CHROME.infoStrip,
+        left: rail?.width ?? CHROME.rail,
+      })
+    }
+    read()
+    const ro = new ResizeObserver(read)
+    for (const sel of ['.topbar', '.infostrip', '.rail']) {
+      const el = document.querySelector(sel)
+      if (el) ro.observe(el)
+    }
+    return () => ro.disconnect()
+  }, [])
+  return insets
+}
+
+/**
+ * The free space the relations view is fitted into, measured from the window
+ * rather than assumed. r3f re-renders on canvas resize, so this re-runs then;
+ * the arrangement damps to its new places, which is the whole of the resize
+ * handling.
+ */
+function useFocusFrame() {
+  const size = useThree((s) => s.size)
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
+  const studyOpen = useApp((s) => s.studyOpen)
+  const chrome = useChromeInsets()
+  const fov = camera.isPerspectiveCamera ? camera.fov : 42
+  return useMemo(
+    () =>
+      frameFor({
+        width: size.width,
+        height: size.height,
+        fov,
+        distance: FOCUS_EYE.z,
+        panelOpen: studyOpen,
+        chrome,
+      }),
+    [size.width, size.height, fov, studyOpen, chrome],
+  )
+}
+
 /** The relations arrangement, recomputed only when its inputs change. */
 function useFocus() {
   const focus = useApp((s) => s.focus)
   const selected = useApp((s) => s.selected)
   const threads = useApp((s) => s.threads)
-  const studyOpen = useApp((s) => s.studyOpen)
+  const frame = useFocusFrame()
   return useMemo(
-    () => (focus && selected !== null ? focusLayout(selected, threads, studyOpen) : null),
-    [focus, selected, threads, studyOpen],
+    () => (focus && selected !== null ? focusLayout(selected, threads, frame) : null),
+    [focus, selected, threads, frame],
   )
 }
 
@@ -658,8 +724,9 @@ function GlyphNode({
           whole point is knowing what it is related to */}
       {layout && layout.positions.has(value) && !hidden && (
         <Html
-          position={[0, -(layout.glyphScale * 0.5 + 0.16), 0]}
-          center
+          // the gap under the figure is a share of the cell, so it holds at any
+          // size rather than swallowing the label on a small one
+          position={[0, -(layout.glyphScale * 0.5 + layout.cell * 0.07), 0]}
           zIndexRange={[9, 0]}
           style={{ pointerEvents: 'none' }}
         >
@@ -690,15 +757,15 @@ function GlyphNode({
 
 /* ----------------------------------------------------- selected hexagram card */
 
-const LINE_W = 1.5
-const LINE_H = 0.17
-const LINE_D = 0.05
 /**
- * A hexagram is drawn slightly wider than it is tall — in the glyph atlas the
- * lines span 92px across and 81px top to bottom. At the old 0.36 the card came
- * out taller than wide and read as a stack of bars rather than a figure.
+ * The card's proportions live with the layout, which has to know how large the
+ * card is at scale 1 before it can choose a scale that fits the window. Drawing
+ * from a second set of numbers here let the two drift.
  */
-const LINE_GAP = 1.5 / 1.14 / 5
+const LINE_W = CARD.lineW
+const LINE_H = CARD.lineH
+const LINE_D = 0.05
+const LINE_GAP = CARD.gap
 const HALF_W = (LINE_W - 0.34) / 2
 
 function HexCard() {
@@ -869,10 +936,6 @@ function LineBar({ index, yang, y, color, spawnRef, onClick, onHover }: LineBarP
 }
 
 /* ------------------------------------------------------------------- camera */
-
-/** the frame the relations layout is fitted to; see AVAIL_W/AVAIL_H there */
-const FOCUS_EYE = new THREE.Vector3(0, 0, 12.6)
-const FOCUS_TARGET = new THREE.Vector3(0, 0, 0)
 
 function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
   const layout = useFocus()
