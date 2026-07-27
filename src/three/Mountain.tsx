@@ -616,19 +616,18 @@ function GlyphNode({
         : Math.max(proximity * 0.9, isNeighbor ? 0.9 : 0, hovered || isChangeTarget ? 1 : 0)
 
     const breath = REDUCED || layout ? 0 : Math.sin(state.clock.elapsedTime * 0.5 + phase) * 0.07
-    // uniform size in the relations view; graded by tier on the mountain
-    const base = layout ? layout.glyphScale : tier === 0 || tier === 6 ? 0.95 : 0.72
-    const emphasis = layout
-      ? hovered
-        ? 1.06
-        : 1
-      : isChangeTarget
-        ? 1.5
-        : hovered
-          ? 1.3
-          : isNeighbor
-            ? 1.12
-            : 1
+    /*
+     * Every node stands at the size it will ever be. Hover used to swell the
+     * node to 1.3x, its neighbours to 1.12x and its change targets to 1.5x, so
+     * pointing at one hexagram resized a dozen — the lattice pulsed under the
+     * cursor, and because the sprite is also the hit target, the edge you were
+     * pointing at moved as you crossed it. Emphasis is carried entirely by
+     * brightness and colour now; nothing about hovering changes a size.
+     *
+     * The resting size is the swollen one, so the mountain reads as it did
+     * with a node lit rather than shrinking back to the old idle size.
+     */
+    const base = layout ? layout.glyphScale : tier === 0 || tier === 6 ? 1.05 : 0.8
 
     // glyph: fades and swells in as it resolves
     const present = layout ? (layout.positions.has(value) ? 1 : 0) : 1
@@ -644,16 +643,14 @@ function GlyphNode({
     )
     easing.damp3(
       glyphRef.current.scale,
-      layout ? base * emphasis : base * emphasis * (0.82 + relevance * 0.18) * (1 + breath * 0.1),
+      layout ? base : base * (0.9 + proximity * 0.1) * (1 + breath * 0.1),
       0.18,
       dt,
     )
 
     // halo: the resting form; dims as the glyph takes over, breathes when idle
     const haloBase =
-      (layout ? (seat && seat.key !== 'change' ? 0.78 : 0.62) : tier === 0 || tier === 6 ? 0.52 : 0.4) *
-      emphasis *
-      (1 - relevance * 0.3)
+      layout ? (seat && seat.key !== 'change' ? 0.78 : 0.62) : tier === 0 || tier === 6 ? 0.58 : 0.46
     easing.damp3(haloRef.current.scale, haloBase * (1 + breath * 0.5), 0.2, dt)
     easing.damp(
       haloMat.current,

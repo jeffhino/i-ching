@@ -200,6 +200,28 @@ button {
   transition: background-color 0.6s ease, border-color 0.6s ease;
 }
 
+/*
+ * A strip field occupies the width of the widest value it can ever hold. The
+ * widest string sets the box invisibly; the real value is laid over it, so
+ * swapping content on hover cannot move anything to its right.
+ */
+.strip-field {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.strip-widest {
+  visibility: hidden;
+}
+
+.strip-value {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+
 .strip-hanzi {
   font-family: var(--hanzi);
   font-size: 17px;

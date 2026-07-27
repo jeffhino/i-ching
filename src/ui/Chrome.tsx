@@ -4,6 +4,53 @@ import { THEMES } from '../themes/themes'
 import { useApp } from '../store'
 import { yilinFor } from '../content/sources'
 
+/**
+ * The strip names whatever is under the pointer, so all four of its fields swap
+ * content on every hover. Sized to their content they resized and shoved each
+ * other sideways by 20-30px as the pointer crossed the lattice, which is a bar
+ * of text visibly twitching under the cursor.
+ *
+ * Each field is therefore held at the width of the widest value it will ever
+ * show: the widest string is rendered invisibly to set the box, and the real
+ * value is laid over it. Measured in the actual font rather than guessed in
+ * ch units, and derived from the data below so it cannot drift out of date.
+ */
+function Field({ widest, className = '', children }: { widest: string; className?: string; children: React.ReactNode }) {
+  return (
+    <span className={`strip-field ${className}`}>
+      <span className="strip-widest" aria-hidden="true">
+        {widest}
+      </span>
+      <span className="strip-value">{children}</span>
+    </span>
+  )
+}
+
+/** The longest each strip field ever gets, over all 64 hexagrams. */
+const WIDEST = (() => {
+  let hanzi = ''
+  let name = ''
+  let trigrams = ''
+  let relations = ''
+  const longer = (a: string, b: string) => (b.length > a.length ? b : a)
+  for (const h of HEXAGRAMS) {
+    const { lower, upper } = trigramsOf(h)
+    const rel = relationsOf(h.value)
+    hanzi = longer(hanzi, h.hanzi)
+    name = longer(name, `${h.kw} \u00b7 ${h.english}`)
+    trigrams = longer(trigrams, `${upper.symbol} ${upper.english} over ${lower.english} ${lower.symbol}`)
+    const same = rel.inverse.value === rel.complement.value
+    relations = longer(
+      relations,
+      (same
+        ? `inverse & complement ${rel.inverse.kw} \u00b7 ${rel.inverse.english}`
+        : `inverse ${rel.inverse.kw} \u00b7 complement ${rel.complement.kw}`) +
+        ` \u00b7 nuclear ${rel.nuclear.kw} \u00b7 ${rel.nuclear.english}`,
+    )
+  }
+  return { hanzi, name, trigrams, relations }
+})()
+
 export function TopBar() {
   const themeId = useApp((s) => s.themeId)
   const mode = useApp((s) => s.mode)
@@ -121,20 +168,25 @@ export function InfoStrip() {
 
   return (
     <footer className="infostrip">
-      <span className="strip-hanzi">{h.hanzi}</span>
-      <span className="strip-name">
+      <Field widest={WIDEST.hanzi} className="strip-hanzi">
+        {h.hanzi}
+      </Field>
+      <Field widest={WIDEST.name} className="strip-name">
         {h.kw} · {h.english}
-      </span>
-      <span className="dimtext">
+      </Field>
+      <Field widest={WIDEST.trigrams} className="dimtext">
         {upper.symbol} {upper.english} over {lower.english} {lower.symbol}
-      </span>
-      <span className="dimtext">
+      </Field>
+      <Field widest={WIDEST.relations} className="dimtext">
         {invIsComp
           ? `inverse & complement ${rel.inverse.kw} · ${rel.inverse.english}`
           : `inverse ${rel.inverse.kw} · complement ${rel.complement.kw}`}
         {' · '}nuclear {rel.nuclear.kw} · {rel.nuclear.english}
-      </span>
-      {selected === value && (
+      </Field>
+      {/* the buttons act on the selection, which hovering does not change, so
+          they stay put rather than unmounting whenever the pointer wanders
+          onto some other hexagram */}
+      {selected !== null && (
         <>
           <button className={`studybtn ghost ${focus ? 'on' : ''}`} onClick={() => setFocus(!focus)}>
             {focus ? 'Mountain' : 'Relations'}

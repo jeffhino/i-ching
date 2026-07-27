@@ -36,9 +36,38 @@ console.log('seat label y, no hover :', a.slice(0, 5).join(' '))
 console.log('seat label y, hovering :', b.slice(0, 5).join(' '))
 console.log('seat label y, released :', c.slice(0, 5).join(' '))
 const shift = a.map((v, i) => Math.abs(v - b[i]))
+// and nothing in the chrome may reflow either: the strip names whatever is
+// under the pointer, so its fields swap content on every hover
+const boxes = () => page.evaluate(() => {
+  const out = []
+  for (const el of document.querySelectorAll('body *')) {
+    const r = el.getBoundingClientRect()
+    if (!r.width && !r.height) continue
+    // the value inside a reserved field is absolutely positioned; it may change
+    // width without moving anything, which is the whole point of reserving
+    if (el.classList.contains('strip-value')) continue
+    out.push({ k: el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : el.tagName,
+               x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1) })
+  }
+  return out
+})
+await page.evaluate(() => window.__app.getState().hover(null))
+await new Promise((r) => setTimeout(r, 800))
+const boxA = await boxes()
+await page.evaluate(() => window.__app.getState().hover(20))
+await new Promise((r) => setTimeout(r, 800))
+const boxB = await boxes()
+let reflow = []
+if (boxA.length !== boxB.length) reflow.push(`element count ${boxA.length} -> ${boxB.length}`)
+for (let i = 0; i < Math.min(boxA.length, boxB.length); i++) {
+  const d = Math.max(Math.abs(boxA[i].w - boxB[i].w), Math.abs(boxA[i].h - boxB[i].h), Math.abs(boxA[i].x - boxB[i].x))
+  if (d > 0.5) reflow.push(`${boxA[i].k} moved/resized ${d.toFixed(1)}px`)
+}
+console.log(reflow.length ? `chrome reflow on hover:\n  ${reflow.slice(0, 8).join('\n  ')}` : 'no chrome element reflows on hover')
+
 const worst = Math.max(...shift)
 console.log(`\nmax shift caused purely by hovering: ${worst.toFixed(1)}px across ${a.length} figures`)
-const ok = worst < 0.5 && c.every((v, i) => Math.abs(v - a[i]) < 0.5)
+const ok = worst < 0.5 && c.every((v, i) => Math.abs(v - a[i]) < 0.5) && reflow.length === 0
 console.log(ok ? 'stable — hovering does not move the arrangement' : 'FAIL — hovering moves the arrangement')
 await browser.close()
 process.exit(ok ? 0 : 1)
