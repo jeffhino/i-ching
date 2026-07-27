@@ -120,7 +120,7 @@ button {
   position: absolute;
   left: 0;
   top: 61px;
-  bottom: 49px;
+  bottom: 52px;
   width: 168px;
   padding: 20px 0;
   border-right: 1px solid color-mix(in srgb, var(--yang) 9%, transparent);
@@ -181,7 +181,17 @@ button {
   bottom: 0;
   display: flex;
   gap: 24px;
-  align-items: baseline;
+  /*
+   * Centred, not baseline-aligned. The strip names whatever is under the
+   * pointer, so its content changes on every hover; aligning mixed type sizes
+   * to a shared baseline made the bar's own height depend on which glyphs were
+   * in it, and it breathed by 4px as the pointer crossed the lattice. The
+   * relations view measures this bar to know how much room it has, so that 4px
+   * moved every hexagram on screen.
+   */
+  align-items: center;
+  min-height: 52px;
+  box-sizing: border-box;
   flex-wrap: wrap;
   padding: 13px 22px;
   border-top: 1px solid color-mix(in srgb, var(--yang) 12%, transparent);
@@ -487,7 +497,7 @@ button {
   position: absolute;
   top: 61px;
   right: 0;
-  bottom: 49px;
+  bottom: 52px;
   width: min(400px, 92vw);
   overflow-y: auto;
   padding: 30px 28px;

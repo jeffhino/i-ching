@@ -136,7 +136,7 @@ export interface Viewport {
  */
 export const CHROME = {
   topBar: 61,
-  infoStrip: 49,
+  infoStrip: 52,
   rail: 168,
   panelMax: 400,
   panelVw: 0.92,

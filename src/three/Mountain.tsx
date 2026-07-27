@@ -64,14 +64,19 @@ function useChromeInsets() {
   useEffect(() => {
     const read = () => {
       const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect()
-      const top = box('.topbar')
-      const strip = box('.infostrip')
-      const rail = box('.rail')
-      setInsets({
-        top: top?.height ?? CHROME.topBar,
-        bottom: strip?.height ?? CHROME.infoStrip,
-        left: rail?.width ?? CHROME.rail,
-      })
+      const next = {
+        top: Math.round(box('.topbar')?.height ?? CHROME.topBar),
+        bottom: Math.round(box('.infostrip')?.height ?? CHROME.infoStrip),
+        left: Math.round(box('.rail')?.width ?? CHROME.rail),
+      }
+      // Only when it genuinely changed. Handing back a fresh object every time
+      // re-rendered every node and recomputed the whole arrangement, which is a
+      // lot of work to arrive at the same answer.
+      setInsets((prev) =>
+        prev && prev.top === next.top && prev.bottom === next.bottom && prev.left === next.left
+          ? prev
+          : next,
+      )
     }
     read()
     const ro = new ResizeObserver(read)
@@ -1038,6 +1043,11 @@ export function Mountain() {
     w.__line = useApp.getState().setCardLine
     w.__focus = useApp.getState().setFocus
     w.__filter = useApp.getState().toggleThread
+    // the spring network, so how agitated the scene is can be measured rather
+    // than eyeballed
+    w.__phys = phys
+    w.__body = body
+    w.__app = useApp
   }, [select, setStudyOpen])
 
   return (
