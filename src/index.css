@@ -237,13 +237,24 @@ button {
   color: var(--dim);
 }
 
-.infostrip.verse {
-  align-items: baseline;
-}
+/*
+ * No baseline override here. The base bar is centre-aligned precisely so its
+ * height cannot depend on which glyphs are in it; this rule reintroduced the
+ * dependency for the one variant that swaps in under the pointer.
+ */
 
+/*
+ * The verse holds one line and truncates rather than wrapping. The strip is the
+ * one piece of chrome the relations view is measured against, so a bar that
+ * grows a second row when the verse is long moves every hexagram on screen.
+ * The full verse is in the study panel, which has the room for it.
+ */
 .yilin-verse {
   flex: 1;
   min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 13px;
   font-style: italic;
   color: var(--text);

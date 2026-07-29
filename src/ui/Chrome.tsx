@@ -26,6 +26,30 @@ function Field({ widest, className = '', children }: { widest: string; className
   )
 }
 
+/**
+ * The strip's buttons. They belong to every variant of the bar, because the bar
+ * swaps variants on hover — it shows the Forest of Changes verse while a change
+ * is being explored — and buttons that live in only one variant blink out from
+ * under the pointer as the reader moves across the arrangement.
+ */
+function StripActions() {
+  const selected = useApp((s) => s.selected)
+  const focus = useApp((s) => s.focus)
+  const setFocus = useApp((s) => s.setFocus)
+  const setStudyOpen = useApp((s) => s.setStudyOpen)
+  if (selected === null) return null
+  return (
+    <>
+      <button className={`studybtn ghost ${focus ? 'on' : ''}`} onClick={() => setFocus(!focus)}>
+        {focus ? 'Mountain' : 'Relations'}
+      </button>
+      <button className="studybtn" onClick={() => setStudyOpen(true)}>
+        Study
+      </button>
+    </>
+  )
+}
+
 /** The longest each strip field ever gets, over all 64 hexagrams. */
 const WIDEST = (() => {
   let hanzi = ''
@@ -123,10 +147,6 @@ export function Rail() {
 export function InfoStrip() {
   const selected = useApp((s) => s.selected)
   const hovered = useApp((s) => s.hovered)
-  const setStudyOpen = useApp((s) => s.setStudyOpen)
-  const focus = useApp((s) => s.focus)
-  const setFocus = useApp((s) => s.setFocus)
-
   const cardLine = useApp((s) => s.cardLine)
   const pendingMask = useApp((s) => s.pendingMask)
 
@@ -151,6 +171,7 @@ export function InfoStrip() {
         ) : (
           <span className="dimtext">The Forest of Changes has no verse for this passage.</span>
         )}
+        <StripActions />
       </footer>
     )
   }
@@ -162,6 +183,7 @@ export function InfoStrip() {
         <span className="dimtext">
           Drag to turn the mountain · scroll to approach · click a hexagram to select it
         </span>
+        <StripActions />
       </footer>
     )
   }
@@ -188,19 +210,7 @@ export function InfoStrip() {
           : `inverse ${rel.inverse.kw} · complement ${rel.complement.kw}`}
         {' · '}nuclear {rel.nuclear.kw} · {rel.nuclear.english}
       </Field>
-      {/* the buttons act on the selection, which hovering does not change, so
-          they stay put rather than unmounting whenever the pointer wanders
-          onto some other hexagram */}
-      {selected !== null && (
-        <>
-          <button className={`studybtn ghost ${focus ? 'on' : ''}`} onClick={() => setFocus(!focus)}>
-            {focus ? 'Mountain' : 'Relations'}
-          </button>
-          <button className="studybtn" onClick={() => setStudyOpen(true)}>
-            Study
-          </button>
-        </>
-      )}
+      <StripActions />
     </footer>
   )
 }

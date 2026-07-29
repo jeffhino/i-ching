@@ -64,10 +64,21 @@ function useChromeInsets() {
   useEffect(() => {
     const read = () => {
       const box = (sel: string) => document.querySelector(sel)?.getBoundingClientRect()
+      /*
+       * Quantised, because the chrome's exact height is partly noise. The strip
+       * names whatever is under the pointer and swaps to a wider variant when a
+       * line is marked as moving, and those states differ by half a pixel of
+       * text metrics — enough, once rounded, to change the frame by a pixel and
+       * shift every hexagram in the arrangement. A real reflow is not subtle:
+       * when the strip wraps to two rows it gains some thirty pixels. So the
+       * measurement is taken in steps of four, which passes reflow through and
+       * stops content from reaching the layout at all.
+       */
+      const step = (px: number) => Math.round(px / 4) * 4
       const next = {
-        top: Math.round(box('.topbar')?.height ?? CHROME.topBar),
-        bottom: Math.round(box('.infostrip')?.height ?? CHROME.infoStrip),
-        left: Math.round(box('.rail')?.width ?? CHROME.rail),
+        top: step(box('.topbar')?.height ?? CHROME.topBar),
+        bottom: step(box('.infostrip')?.height ?? CHROME.infoStrip),
+        left: step(box('.rail')?.width ?? CHROME.rail),
       }
       // Only when it genuinely changed. Handing back a fresh object every time
       // re-rendered every node and recomputed the whole arrangement, which is a
@@ -708,8 +719,14 @@ function GlyphNode({
         // the link runs both ways: pointing at a neighbour lights the line on
         // the focus hexagram that produces it, so no connector is needed
         if (seat?.line) setCardLine(seat.line - 1)
-        if (!REDUCED && !dragging.current)
-          phys.impulse(value, springScratch.copy(e.ray.direction).multiplyScalar(0.22))
+        /*
+         * Pointing at a hexagram does not touch it. This used to kick the node
+         * along the view ray, which plucked the coupled network and moved the
+         * figure and its caption by about 1.5px, wobbling for two seconds
+         * afterwards and carrying into every neighbour — so merely reading the
+         * arrangement made it twitch. Plucking is still there, on drag, where
+         * it is something the reader chose to do.
+         */
         document.body.style.cursor = 'pointer'
       }}
       onPointerOut={() => {
@@ -943,6 +960,10 @@ function LineBar({ index, yang, y, color, spawnRef, onClick, onHover }: LineBarP
 
 function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
   const layout = useFocus()
+  const cam = useThree((s) => s.camera)
+  useEffect(() => {
+    ;(window as unknown as Record<string, unknown>).__cam = cam
+  }, [cam])
   const selected = useApp((s) => s.selected)
   const camera = useThree((s) => s.camera)
   const flying = useRef(false)
@@ -1047,6 +1068,7 @@ export function Mountain() {
     w.__phys = phys
     w.__body = body
     w.__app = useApp
+    w.__live = LIVE_POS
   }, [select, setStudyOpen])
 
   return (
