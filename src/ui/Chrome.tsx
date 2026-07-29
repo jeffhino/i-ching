@@ -56,6 +56,8 @@ export function TopBar() {
   const mode = useApp((s) => s.mode)
   const setTheme = useApp((s) => s.setTheme)
   const toggleMode = useApp((s) => s.toggleMode)
+  const castOpen = useApp((s) => s.castOpen)
+  const setCastOpen = useApp((s) => s.setCastOpen)
 
   return (
     <header className="topbar">
@@ -64,6 +66,9 @@ export function TopBar() {
         <span className="nm">The Mountain of Change</span>
       </div>
       <div className="topbar-right">
+        <button className="studybtn ghost consult" onClick={() => setCastOpen(!castOpen)}>
+          <span className="cn">蓍</span> Consult
+        </button>
         <select
           className="theme-select"
           value={themeId}

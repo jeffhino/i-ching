@@ -99,6 +99,7 @@ function useFocusFrame() {
   const size = useThree((s) => s.size)
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
   const studyOpen = useApp((s) => s.studyOpen)
+  const castOpen = useApp((s) => s.castOpen)
   const chrome = useChromeInsets()
   const fov = camera.isPerspectiveCamera ? camera.fov : 42
   return useMemo(
@@ -108,10 +109,11 @@ function useFocusFrame() {
         height: size.height,
         fov,
         distance: FOCUS_EYE.z,
-        panelOpen: studyOpen,
+        // either panel sits in the same place and takes the same width
+        panelOpen: studyOpen || castOpen,
         chrome,
       }),
-    [size.width, size.height, fov, studyOpen, chrome],
+    [size.width, size.height, fov, studyOpen, castOpen, chrome],
   )
 }
 

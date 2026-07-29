@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { DEFAULT_THEME_ID, themeById } from './themes/themes'
 import type { Mode, ModeTokens } from './themes/types'
+import { castYarrow, loadCasts, saveCasts, movingMask, type Cast } from './data/cast'
 
 export interface ThreadFilters {
   change: boolean
@@ -24,6 +25,12 @@ interface AppState {
   /** the relations view: one hexagram held left, its relatives arranged right */
   focus: boolean
 
+  /** readings, newest first, kept in this browser */
+  casts: Cast[]
+  castOpen: boolean
+  /** the reading being shown, if any */
+  activeCast: string | null
+
   setTheme: (id: string) => void
   toggleMode: () => void
   select: (value: number | null) => void
@@ -33,6 +40,13 @@ interface AppState {
   setCardLine: (line: number | null) => void
   togglePendingLine: (bit: number) => void
   setFocus: (on: boolean) => void
+
+  setCastOpen: (open: boolean) => void
+  /** consult the oracle; the reading becomes the current selection */
+  consult: (question: string) => Cast
+  /** bring an earlier reading back onto the mountain */
+  recallCast: (id: string) => void
+  forgetCast: (id: string) => void
 }
 
 const prefersLight =
@@ -49,6 +63,9 @@ export const useApp = create<AppState>((set) => ({
   cardLine: null,
   pendingMask: 0,
   focus: false,
+  casts: loadCasts(),
+  castOpen: false,
+  activeCast: null,
 
   setTheme: (id) => set({ themeId: id }),
   toggleMode: () => set((s) => ({ mode: s.mode === 'dark' ? 'light' : 'dark' })),
@@ -67,6 +84,49 @@ export const useApp = create<AppState>((set) => ({
   setCardLine: (line) => set({ cardLine: line }),
   togglePendingLine: (bit) => set((s) => ({ pendingMask: s.pendingMask ^ (1 << bit) })),
   setFocus: (on) => set({ focus: on }),
+
+  setCastOpen: (open) => set({ castOpen: open }),
+
+  /*
+   * A reading is not a separate mode. It selects its hexagram and marks its
+   * moving lines with the same mask the lattice already uses for a change in
+   * progress, so the mountain shows where the reading is going without the
+   * cast having to know anything about the view.
+   */
+  consult: (question) => {
+    const cast = castYarrow(question)
+    set((s) => {
+      const casts = [cast, ...s.casts]
+      saveCasts(casts)
+      return {
+        casts,
+        activeCast: cast.id,
+        selected: cast.primary,
+        pendingMask: movingMask(cast.moving),
+        cardLine: null,
+      }
+    })
+    return cast
+  },
+
+  recallCast: (id) =>
+    set((s) => {
+      const cast = s.casts.find((c) => c.id === id)
+      if (!cast) return {}
+      return {
+        activeCast: id,
+        selected: cast.primary,
+        pendingMask: movingMask(cast.moving),
+        cardLine: null,
+      }
+    }),
+
+  forgetCast: (id) =>
+    set((s) => {
+      const casts = s.casts.filter((c) => c.id !== id)
+      saveCasts(casts)
+      return { casts, activeCast: s.activeCast === id ? null : s.activeCast }
+    }),
 }))
 
 export function useTokens(): ModeTokens {

@@ -4,6 +4,7 @@ import { inverse, complement, nuclear, yangCount } from '../src/data/relations'
 import { SOVEREIGN, HOUSES, houseOf, analyzeLine, rulingLines, structureOf, MOON_PHASES, LUMINARIES } from '../src/data/structure'
 import { focusLayout, METRICS, frameFor, CHROME, CARD, FIG, type Frame } from '../src/three/focusLayout'
 import { readFileSync } from 'node:fs'
+import { yarrowLine, readingFrom, castYarrow, isYang, isMoving, movingMask, splitWindow, type CastLine } from '../src/data/cast'
 
 let failures = 0
 let ran = 0
@@ -302,10 +303,88 @@ const kun = focusLayout(BY_KW[2].value, ALL)
 check('self-relations take no seat', kun.seats.filter((s) => s.key !== 'change').length === 1)
 check('change still seats all six', kun.seats.filter((s) => s.key === 'change').length === 6)
 
+/* --------------------------------------------------------- the yarrow oracle --- */
+
+/*
+ * The whole reason to prefer yarrow over three coins is that its odds are
+ * asymmetric — a yang line is three times likelier to be the moving one. That
+ * only holds if the procedure is implemented as a procedure; anything that
+ * quietly evens the remainders out would still produce plausible hexagrams and
+ * silently be a coin oracle wearing yarrow's name.
+ */
+{
+  /*
+   * The remainders are equally likely only if the pile may be split anywhere
+   * in a window whose length divides by four. Asserting that directly is exact
+   * and instant; detecting the resulting bias downstream would take millions of
+   * draws, because splitting anywhere at all is already accurate to 0.023/16.
+   */
+  for (const stalks of [49, 44, 40, 36, 32, 28]) {
+    const { lo, span } = splitWindow(stalks)
+    check(`split window for ${stalks} stalks is a whole number of fours`, span % 4 === 0 && span >= 4)
+    check(`split window for ${stalks} stalks leaves both heaps standing`,
+      lo >= 1 && lo + span - 1 <= stalks - 2)
+  }
+
+  const N = 120_000
+  const seen = { 6: 0, 7: 0, 8: 0, 9: 0 } as Record<number, number>
+  let badChanges = 0
+  for (let i = 0; i < N; i++) {
+    const line = yarrowLine()
+    seen[line.value] = (seen[line.value] ?? 0) + 1
+    // the first division sets aside 5 or 9, the second and third 4 or 8
+    if (![5, 9].includes(line.changes[0])) badChanges++
+    if (![4, 8].includes(line.changes[1]) || ![4, 8].includes(line.changes[2])) badChanges++
+  }
+  check('every line drawn is 6, 7, 8 or 9', Object.keys(seen).every((k) => [6, 7, 8, 9].includes(Number(k))))
+  check('every division sets aside a lawful number of stalks', badChanges === 0)
+
+  // 1/16, 5/16, 7/16, 3/16 — the classical yarrow distribution
+  const expect: Record<number, number> = { 6: 1 / 16, 7: 5 / 16, 8: 7 / 16, 9: 3 / 16 }
+  for (const v of [6, 7, 8, 9]) {
+    const p = seen[v] / N
+    check(`${v} comes up ${(expect[v] * 16).toFixed(0)}/16 of the time (got ${(p * 16).toFixed(2)}/16)`,
+      Math.abs(p - expect[v]) < 0.006)
+  }
+  // and the asymmetry itself, which is what distinguishes yarrow from coins
+  check('a moving line is three times likelier to be yang than yin', Math.abs(seen[9] / seen[6] - 3) < 0.25)
+}
+
+// a reading is assembled from its lines correctly
+{
+  const line = (v: 6 | 7 | 8 | 9): CastLine => ({ value: v, changes: [5, 4, 4] })
+  // bottom to top: 9 7 8 6 7 8  -> yang yang yin yin yang yin, moving 1 and 4
+  const cast = readingFrom([line(9), line(7), line(8), line(6), line(7), line(8)], 'test')
+  check('cast reads bottom line first', isYang(cast.lines[0].value) && cast.lines[0].value === 9)
+  check('cast primary has the right lines', cast.primary === 0b010011)
+  check('cast finds the moving lines', cast.moving.join(',') === '1,4')
+  check('old yang and old yin both move', isMoving(9) && isMoving(6) && !isMoving(7) && !isMoving(8))
+  // the transformation flips exactly the moving lines
+  check('cast transforms to the right hexagram', cast.resulting === (0b010011 ^ 0b001001))
+  check('the moving mask marks the same lines', movingMask(cast.moving) === 0b001001)
+
+  const still = readingFrom([line(7), line(8), line(7), line(8), line(7), line(8)], '')
+  check('nothing moving means nowhere to go', still.moving.length === 0 && still.resulting === null)
+}
+
+// every cast lands on a real hexagram, however the stalks fall
+{
+  let bad = 0
+  for (let i = 0; i < 4000; i++) {
+    const c = castYarrow()
+    if (c.primary < 0 || c.primary > 63) bad++
+    if (c.resulting !== null && (c.resulting < 0 || c.resulting > 63)) bad++
+    if (c.lines.length !== 6) bad++
+    if (c.resulting !== null && c.resulting === c.primary) bad++
+  }
+  check('every cast lands on one of the 64, and moves somewhere else when it moves', bad === 0)
+}
+
 if (failures === 0)
   console.log(
     `all ${ran} invariants hold — 64 hexagrams, King Wen pairing, relations, nuclear\n` +
       '  attractors, tiers, sovereign cycle, najia moon phases, eight houses, line\n' +
-      '  analysis, relations-view band geometry, and the fit across nine window shapes',
+      '  analysis, relations-view band geometry, the fit across nine window shapes,\n' +
+      '  and the yarrow oracle\u2019s distribution over 120,000 draws',
   )
 process.exit(failures ? 1 : 0)

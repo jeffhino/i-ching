@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { Mountain } from './three/Mountain'
 import { TopBar, Rail, InfoStrip } from './ui/Chrome'
 import { StudyPanel } from './ui/StudyPanel'
+import { CastPanel } from './ui/CastPanel'
 import { useTokens } from './store'
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
       <Rail />
       <InfoStrip />
       <StudyPanel />
+      <CastPanel />
     </div>
   )
 }

@@ -864,3 +864,240 @@ button {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------- cast */
+
+.cast-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cast-head h3 {
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.cast-head .cn {
+  font-family: var(--hanzi);
+  font-size: 12.5px;
+  color: var(--dim);
+}
+
+.cast-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cast-ask > span {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.cast-ask input {
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--void) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--yang) 14%, transparent);
+  border-radius: 3px;
+}
+
+.cast-ask input:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--mark) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.cast-draw {
+  align-self: flex-start;
+}
+
+/*
+ * The figure is drawn from the bottom up, a line at a time. Each line fades and
+ * settles rather than appearing, so eighteen divisions read as a ceremony
+ * rather than a result.
+ */
+.cast-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 4px 0;
+}
+
+.cast-line {
+  position: relative;
+  display: flex;
+  gap: 9px;
+  height: 13px;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.cast-line.in {
+  opacity: 1;
+  transform: none;
+}
+
+.cast-line > span {
+  flex: 1;
+  background: var(--yang);
+  border-radius: 1px;
+}
+
+.cast-line.moving > span {
+  background: var(--mark);
+}
+
+.cast-num {
+  position: absolute;
+  right: -22px;
+  top: -1px;
+  font-size: 10.5px;
+  font-style: normal;
+  color: var(--dim);
+}
+
+.cast-line.moving .cast-num {
+  color: var(--mark);
+}
+
+.cast-outcome {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.cast-hex {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cast-hanzi {
+  font-family: var(--hanzi);
+  font-size: 19px;
+  color: var(--mark);
+}
+
+.cast-name {
+  font-size: 14px;
+}
+
+.cast-arrow {
+  color: var(--dim);
+}
+
+.cast-rule,
+.cast-lines-to-read {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.cast-lines-to-read {
+  color: var(--dim);
+}
+
+.cast-verse h4 {
+  margin: 0 0 5px;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.cast-verse h4 .cn {
+  font-family: var(--hanzi);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.cast-verse p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cast-verse-cn {
+  font-family: var(--hanzi);
+  color: var(--dim);
+  font-size: 12.5px;
+}
+
+.cast-journal h4 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.cast-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--yang) 8%, transparent);
+}
+
+.cast-recall {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cast-entry.on .ce-hex {
+  color: var(--mark);
+}
+
+.ce-when {
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.ce-hex {
+  font-size: 13px;
+}
+
+.ce-q {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--dim);
+}
+
+.cast-forget {
+  align-self: center;
+  padding: 3px 6px;
+  background: none;
+  border: 0;
+  color: var(--dim);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.cast-forget:hover {
+  color: var(--mark);
+}
+
+.studybtn.consult .cn {
+  font-family: var(--hanzi);
+  margin-right: 3px;
+  color: var(--mark);
+}
